@@ -172,8 +172,13 @@ each repeat's `association`/`normalized_association` tensors in its `finally`
 block. The same-day job `4525220` is superseded — its memory values were
 contaminated by retained tensors and must not be quoted.
 
-Rendering (candidate figures; not `\includegraphics`'d in the report — F7
-pending). From the repository root:
+Rendering. Five of the eight curated figures are integrated under SPEC 0066 R2
+(one main, four appendix); the three B=1 forward-time/memory/component-ratio
+candidates remain unused in `curated/figures/` (see `REPRODUCIBILITY.md` §1a
+and `docs/figure_provenance.md` §2c). The integrated figures come from the
+v2 rerun (job `4558334`, 2026-11-09; five variants including FlexAttention;
+corrected linker protocol — totals not comparable with the job-`4525463`
+figures). From the repository root:
 
 ```bash
 python curated/generate_report.py   # panel_full_model_inference_grid
@@ -183,16 +188,19 @@ or the standalone analyzer (writes PNG analysis artifacts):
 
 ```bash
 cd benchmark_attn && .venv/bin/python analysis/summarize_full_model_inference_grid.py \
-    --plot-parts results/full_model_inference_grid_parts \
-    --plot-ratios results/full_model_inference_grid_ratios
+    --raw results/full_model_inference_grid_v2.csv \
+    --env-json results/full_model_inference_grid_v2_env.json \
+    --out results/full_model_inference_grid_v2_summary.csv \
+    --plot-parts results/full_model_inference_grid_v2_parts \
+    --plot-ratios results/full_model_inference_grid_v2_ratios
 
 cd benchmark_attn && .venv/bin/python analysis/summarize_full_model_inference_grid.py \
-    --raw results/full_model_inference_grid_b64.csv \
-    --env-json results/full_model_inference_grid_b64_env.json \
-    --out results/full_model_inference_grid_b64_summary.csv \
+    --raw results/full_model_inference_grid_b64_v2.csv \
+    --env-json results/full_model_inference_grid_b64_v2_env.json \
+    --out results/full_model_inference_grid_b64_v2_summary.csv \
     --plot-batch 64 \
-    --plot-parts results/full_model_inference_grid_b64_parts \
-    --plot-ratios results/full_model_inference_grid_b64_ratios
+    --plot-parts results/full_model_inference_grid_b64_v2_parts \
+    --plot-ratios results/full_model_inference_grid_b64_v2_ratios
 ```
 
 Artifacts:
