@@ -661,6 +661,63 @@ faster because ~8.0 s of the ~8.5 s total is the CPU linker plus the shared
 `N×N` costs (`dist_2d`, logits `einsum`, `normalize_output`). Timing-only
 result on synthetic data; no accuracy or tracking-quality claim.
 
+## H100 v2 rerun record (job 4558334, five variants incl. flex — FINAL)
+
+**Job:** Slurm job `4558334` (partition `capella`, NVIDIA H100), completed
+2026-11-09, ~68 min walltime. This is the first v2 run with usable
+`flex_attn` rows: the 2026-11-06 v2 attempt had **every** flex row fail with
+`No module named 'native_sparse_attention_pytorch'` because a module-level
+NSA import in `src/attention_modules.py` poisoned `TrackastraFlexAttention`
+(same module); fixed by the guarded import in commit `1d7a612`
+(`_NSA_AVAILABLE` flag, loud `RuntimeError` in `NSASparseAttention.__init__`).
+The failed CSVs remain on the cluster as
+`results/*_failed-nsa-import-20261106.bak`.
+
+**Environment:** commit `47a079f` (merge of `1d7a612`), H100,
+torch `2.14.0+cu130`, CUDA 13.0, fp16, seed 42, repeats 3, warmup 5, greedy
+linker, checkpoint `k16` (SHA `cc36f8a3…` unchanged). `git_dirty: true` in the
+env JSON comes from untracked scratch dirs on the cluster checkout; the
+tracked tree was clean.
+
+**Row counts:** B=1 grid — 105 raw rows, all five variants 21/21 `ok`
+(7 N × 3 repeats). B=64 grid — 60 raw rows: `sparse_mask_k16`,
+`sparse_gather_k16`, `flex_attn` 15/15 `ok`; `relative_pos` and `cached_dist`
+3/3 `oom` at `N=8192` (12 `ok` each), matching the job-`4525463` pattern.
+Real-sequence pipeline skipped (valid 2026-11-06 artifact reused).
+
+**Artifacts (pulled locally):** `results/full_model_inference_grid_v2{.csv,_env.json,_summary.csv}`
+(35 summary rows) and `results/full_model_inference_grid_b64_v2{.csv,_env.json,_summary.csv}`
+(25 summary rows), summaries generated with `analysis/summarize_full_model_inference_grid.py`.
+
+**`B=1` `N=32768` result table** (means over 3 ok repeats):
+
+| Variant | total_ms | forward_ms | total speedup | forward speedup |
+|---|---:|---:|---:|---:|
+| `relative_pos` | 163419 | 616 | 1.000x | 1.00x |
+| `cached_dist` | 161616 | 567 | 1.011x | 1.09x |
+| `sparse_mask_k16` | 172142 | 171 | 0.949x | 3.60x |
+| `sparse_gather_k16` | 172030 | 82 | 0.950x | 7.56x |
+| `flex_attn` | 181332 | 371 | 0.901x | 1.66x |
+
+**Key findings (timing-only, synthetic data; no accuracy claim):**
+
+- Under the corrected v2 linker protocol the run is even more
+  linker/normalization-bound than job `4525463` measured: at `N=32768` the
+  forward is 0.4–1.0% of total, so **no attention variant wins end-to-end at
+  large N** — gather/mask measure 0.95x, flex 0.90x (total includes per-shape
+  `torch.compile` of flex).
+- Flex is the **best total variant at small N** (B=1 `N=1024`: 1.127x total,
+  1.41x forward) but loses total ground as N grows.
+- Forward-only, `sparse_gather_k16` remains the large-N winner (7.56x at
+  `N=32768`), flex reaches 1.66x, mask 3.60x.
+- **B=64 flips the picture:** at `N=2048` flex (1.564x) and mask (1.745x)
+  deliver real end-to-end wins while gather is 0.902x (batched small-`k`
+  gather overhead); at `N=8192` the dense baselines OOM and only the sparse
+  variants run (mask fwd 853 ms < gather 1055 ms < flex 1543 ms).
+- **Do not mix protocols:** v2 totals are not comparable with the
+  job-`4522664`/`4525463` numbers (different linker code path and edge
+  threshold); compare only within v2.
+
 ## H100 total-VRAM rerun (job 4525463, FINAL — F6 correction + F8 `B=64` comparison)
 
 > **Supersedes job `4525220` (same day, 2026-11-04).** The first total-VRAM
