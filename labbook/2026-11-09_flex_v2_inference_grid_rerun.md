@@ -78,6 +78,20 @@ Headline numbers (timing-only, synthetic data, no accuracy claim):
 - v2 analysis figures regenerated (this entry): `*_v2_all_metrics.png`,
   `*_v2_parts_{time_fractions,forward_time,memory}.png`,
   `*_v2_component_ratios.png` for B=1 and B=64.
+- Report + presentation rerendered with the v2 figures (`8fdd6f0`):
+  `curated/generate_report.py` sources the v2 summaries, and the five used
+  grid figures were copied into `report-shorten/figs/`.
+
+## Gotcha: the figs copy step is manual
+
+`curated/generate_report.py` writes to `curated/figures/` only; the report
+includes figures from `report-shorten/figs/`, which is populated by a
+**manual copy** of the used PDFs (+ sidecars) after rendering
+(`docs/figure_provenance.md` §3). Skipping that copy silently leaves the
+report and the deck on stale figures — the first rerender embedded old
+four-variant figures under new v2 text until the copy was done and both
+PDFs were rebuilt (report: `latexmk -pdf`, deck: `latexmk -lualatex`;
+`latexmk -g` alone did not trigger a rebuild, `touch main.tex` did).
 
 ## Evidence
 
