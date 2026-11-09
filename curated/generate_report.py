@@ -1428,19 +1428,20 @@ def panel_mask_decomposition():
 
 
 # ═══════════════════════════════════════════════════════════════
-# 8b. Full-model inference grid (SPEC 0062; timing-only, candidate
-#     figures — F7 report integration pending)
+# 8b. Full-model inference grid (SPEC 0062/0068; timing-only)
 # ═══════════════════════════════════════════════════════════════
-# Data artifacts: the summary CSVs of the H100 full-model inference grid
-# (job 4525463, 2026-11-04): benchmark_attn/results/
-# full_model_inference_grid_summary.csv (B=1) and
-# full_model_inference_grid_b64_summary.csv (B=64).
+# Data artifacts: the summary CSVs of the H100 full-model inference grid v2
+# rerun (job 4558334, 2026-11-09; five attention variants including
+# flex_attn; corrected linker protocol — not comparable with the
+# job-4525463 figures): benchmark_attn/results/
+# full_model_inference_grid_v2_summary.csv (B=1) and
+# full_model_inference_grid_b64_v2_summary.csv (B=64).
 FULL_MODEL_GRID_SUMMARIZER_PATH = (ROOT / 'benchmark_attn' / 'analysis' /
                                    'summarize_full_model_inference_grid.py')
 B1_GRID_SUMMARY_CSV = (ROOT / 'benchmark_attn' / 'results' /
-                       'full_model_inference_grid_summary.csv')
+                       'full_model_inference_grid_v2_summary.csv')
 B64_GRID_SUMMARY_CSV = (ROOT / 'benchmark_attn' / 'results' /
-                        'full_model_inference_grid_b64_summary.csv')
+                        'full_model_inference_grid_b64_v2_summary.csv')
 
 # Figure-name suffix → builder function name in the analysis module and
 # short description of the plotted summary means (the meta sidecar's
@@ -1465,36 +1466,38 @@ GRID_FIGURE_SPECS = (
 
 
 def panel_full_model_inference_grid():
-    """SPEC 0062 candidate figures: full-model inference grid, B=1 and B=64.
+    """SPEC 0062/0068 figures: full-model inference grid v2, B=1 and B=64.
 
     Renders the four ``--plot-parts``/``--plot-ratios`` figures of the
     standalone analyzer ``benchmark_attn/analysis/
     summarize_full_model_inference_grid.py`` (loaded via
     ``importlib.util.spec_from_file_location``; the module is not imported
     as a package because it lives outside ``sys.path`` as a sibling
-    project's analysis script) from the two grid summary CSVs
-    (``full_model_inference_grid_summary.csv`` for B=1 and
-    ``full_model_inference_grid_b64_summary.csv`` for B=64). Per batch the
-    four figures are ``_parts_time_fractions`` (2×2 stacked time
+    project's analysis script) from the two v2 grid summary CSVs
+    (``full_model_inference_grid_v2_summary.csv`` for B=1 and
+    ``full_model_inference_grid_b64_v2_summary.csv`` for B=64). Per batch
+    the four figures are ``_parts_time_fractions`` (2×2 stacked time
     fractions of ``total_ms_mean``), ``_parts_forward_time``
     (``full_forward_ms_mean``), ``_parts_memory``
     (``peak_mem_reserved_mb_max``, total peak reserved VRAM), and
     ``_component_ratios`` (component means vs the ``relative_pos``
-    baseline). A builder returning ``None`` (no plottable rows for that
-    batch) is skipped with a printed note instead of aborting the panel.
+    baseline). All five registered variants are plotted, including
+    ``flex_attn``; a builder returning ``None`` (no plottable rows for
+    that batch) is skipped with a printed note instead of aborting the
+    panel.
 
-    Data provenance: H100 job 4525463 (2026-11-04, memory-cleanup rerun;
-    supersedes job 4525220), full Trackastra inference chain from the k16
-    checkpoint, synthetic inputs (seed 42), timing only.
+    Data provenance: H100 job 4558334 (2026-11-09, v2 rerun with the
+    corrected linker protocol and the NSA-import fix, commit 47a079f;
+    first run with usable flex_attn rows — the 2026-11-06 v2 attempt
+    failed every flex row on a module-level NSA import), full Trackastra
+    inference chain from the k16 checkpoint, synthetic inputs (seed 42),
+    timing only. The v2 totals are not comparable with the job-4525463
+    figures previously rendered from the non-v2 summary CSVs.
 
     Caveats carried in every meta sidecar: timing-only experiment on
     synthetic data; the memory figure plots the TOTAL peak reserved VRAM
     (caching-allocator reserved, including the model-weight baseline),
     not the incremental delta; no accuracy or tracking-quality claim.
-
-    Candidate figures only: not ``\\includegraphics``'d in the report
-    (F7 pending). See ``REPRODUCIBILITY.md`` §1a and
-    ``benchmark_attn/REPRODUCTION.md`` §2.8.
 
     Returns:
         List of saved PDF file names (the ``save()`` return values) for

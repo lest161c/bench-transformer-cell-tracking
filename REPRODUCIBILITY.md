@@ -35,6 +35,11 @@ SLURM jobs assume `$BENCH`, `$DATA_DIR`, and `~/.bench.env` (see each header).
 | `fig:mask_decomposition` | `benchmark_attn/results/cudnn_vs_fa2_mask_decomposition.csv` | `python curated/generate_report.py` | ◇ |
 | `fig:knn_sweep_metrics_bootstrap` | `results/knn_sweep_multiseed/` per-sequence evals | `python benchmark_training/scripts/analysis/generate_knn_sweep_bootstrap_figure.py` | ◇ |
 | `fig:app_masked_fraction` | vanvliet TRA masks | `python benchmark_training/scripts/analysis/cutoff_masked_fraction.py` | ◇ |
+| `fig:inference_time_fractions` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
+| `fig:app_inference_time_fractions_b1` | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
+| `fig:app_inference_memory_b64` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
+| `fig:app_inference_forward_time_b64` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
+| `fig:app_inference_component_ratios_b64` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
 | `fig:probe_mlp` | — (TikZ schematic, no data) | hand-drawn in `methodology.tex` | — |
 
 `curated/generate_report.py` regenerates all of its panels in one run; the
@@ -43,27 +48,30 @@ regenerates the corrected H100/memory/dist-cache set straight into
 `report-shorten/figs`. Every written figure carries a `.meta.json` sidecar
 with its exact sources.
 
-## 1a. Full-model inference grid (SPEC 0062; timing-only, candidate figures)
+## 1a. Full-model inference grid (SPEC 0062/0068; timing-only; five integrated, three unused)
 
-Eight candidate figures rendered from the SPEC 0062 full-model inference-grid
+Eight figures rendered from the SPEC 0062 full-model inference-grid v2
 summary CSVs — the full Trackastra inference chain (embedding, encoder,
-decoder, association head, `normalize_output`) with the four attention
-variants swapped in, measured on synthetic data (seed 42). **Timing-only; no
-accuracy or tracking-quality claim.** These figures are **not
-`\includegraphics`'d in the report** (F7 report integration pending owner
-review); the memory figure plots the **total peak reserved VRAM**
-(`peak_mem_reserved_mb_max`), not the incremental delta.
+decoder, association head, `normalize_output`) with the five attention
+variants swapped in (including `flex_attn`), measured on synthetic data
+(seed 42). **Timing-only; no
+accuracy or tracking-quality claim.** Five entered the report under SPEC 0066
+(§1, `docs/figure_provenance.md` §2c); the three remaining B=1 candidates stay
+in `curated/figures/` unused. The memory figure plots the **total peak
+reserved VRAM** (`peak_mem_reserved_mb_max`), not the incremental delta.
+The v2 totals use the corrected linker protocol and are not comparable with
+the earlier job-`4525463` figures.
 
-| Figure (`curated/figures/`) | Batch | Summary CSV data artifact |
-|---|---|---|
-| `full_model_inference_grid_parts_time_fractions.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_summary.csv` |
-| `full_model_inference_grid_parts_forward_time.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_summary.csv` |
-| `full_model_inference_grid_parts_memory.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_summary.csv` |
-| `full_model_inference_grid_component_ratios.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_summary.csv` |
-| `full_model_inference_grid_b64_parts_time_fractions.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_summary.csv` |
-| `full_model_inference_grid_b64_parts_forward_time.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_summary.csv` |
-| `full_model_inference_grid_b64_parts_memory.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_summary.csv` |
-| `full_model_inference_grid_b64_component_ratios.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_summary.csv` |
+| Figure (`curated/figures/`) | Batch | Summary CSV data artifact | Report use |
+|---|---|---|---|
+| `full_model_inference_grid_parts_time_fractions.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | integrated (`fig:app_inference_time_fractions_b1`) |
+| `full_model_inference_grid_parts_forward_time.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | unused |
+| `full_model_inference_grid_parts_memory.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | unused |
+| `full_model_inference_grid_component_ratios.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | unused |
+| `full_model_inference_grid_b64_parts_time_fractions.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:inference_time_fractions`) |
+| `full_model_inference_grid_b64_parts_forward_time.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:app_inference_forward_time_b64`) |
+| `full_model_inference_grid_b64_parts_memory.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:app_inference_memory_b64`) |
+| `full_model_inference_grid_b64_component_ratios.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:app_inference_component_ratios_b64`) |
 
 - **Generator:** `python curated/generate_report.py`
   (`panel_full_model_inference_grid`, which reuses the figure builders of the
@@ -75,31 +83,40 @@ review); the memory figure plots the **total peak reserved VRAM**
 
   ```bash
   cd benchmark_attn && .venv/bin/python analysis/summarize_full_model_inference_grid.py \
-      --plot-parts results/full_model_inference_grid_parts \
-      --plot-ratios results/full_model_inference_grid_ratios
+      --raw results/full_model_inference_grid_v2.csv \
+      --env-json results/full_model_inference_grid_v2_env.json \
+      --out results/full_model_inference_grid_v2_summary.csv \
+      --plot-parts results/full_model_inference_grid_v2_parts \
+      --plot-ratios results/full_model_inference_grid_v2_ratios
   ```
 
   ```bash
   cd benchmark_attn && .venv/bin/python analysis/summarize_full_model_inference_grid.py \
-      --raw results/full_model_inference_grid_b64.csv \
-      --env-json results/full_model_inference_grid_b64_env.json \
-      --out results/full_model_inference_grid_b64_summary.csv \
+      --raw results/full_model_inference_grid_b64_v2.csv \
+      --env-json results/full_model_inference_grid_b64_v2_env.json \
+      --out results/full_model_inference_grid_b64_v2_summary.csv \
       --plot-batch 64 \
-      --plot-parts results/full_model_inference_grid_b64_parts \
-      --plot-ratios results/full_model_inference_grid_b64_ratios
+      --plot-parts results/full_model_inference_grid_b64_v2_parts \
+      --plot-ratios results/full_model_inference_grid_b64_v2_ratios
   ```
 
-- **Data provenance:** both grids (B=1, `N=512..32768`, 84 rows; B=64,
-  `N=512..8192`, 60 rows) were produced by H100 Slurm job `4525463`
-  (2026-11-04, partition `capella`), submitted through the owner/runner
-  workflow. On the cluster the benchmark runs with `$TRK/.venv/bin/python`
+- **Data provenance:** the plotted grids (B=1, `N=512..32768`, 105 rows, all
+  five variants ok; B=64, `N=512..8192`, 60 rows, sparse variants + flex ok,
+  dense OOM at `N=8192`) were produced by H100 Slurm job `4558334`
+  (2026-11-09, partition `capella`, v2 rerun, commit `47a079f`), submitted
+  through the owner/runner workflow. The 2026-11-06 v2 attempt lost every
+  `flex_attn` row to a module-level NSA-package import (fixed in `1d7a612`;
+  failed CSVs archived on the cluster as `*_failed-nsa-import-20261106.bak`).
+  On the cluster the benchmark runs with `$TRK/.venv/bin/python`
   (the Trackastra checkout's venv — `benchmark_attn/.venv` lacks
   dask/trackastra; exact commands in `benchmark_attn/REPRODUCTION.md` §2.8).
-- **Memory-cleanup caveat:** job `4525463` is the final memory-cleanup rerun
-  (`gc.collect()` + `torch.cuda.empty_cache()` before every repeat's baseline
-  capture; each repeat's `association`/`normalized_association` tensors are
-  released in its `finally` block). The same-day job `4525220` is superseded
-  contaminated history — do not quote its memory values.
+- **Protocol caveat:** job `4558334` uses the corrected v2 linker protocol
+  (`build_graph` hot-loop fix + the paper's 0.05 edge threshold), so its
+  totals are not comparable with the job-`4525463` numbers quoted elsewhere;
+  compare only within v2. The earlier memory-cleanup protocol note (job
+  `4525463`, `gc.collect()` + `torch.cuda.empty_cache()` before every
+  repeat's baseline capture; same-day job `4525220` superseded contaminated
+  history) remains the record for the superseded figures.
 
 ## 2. Live report tables & headline numbers
 

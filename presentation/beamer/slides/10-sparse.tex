@@ -1,0 +1,343 @@
+% ======================================================================
+% 10-sparse.tex -- Part I, attention at scale.
+%
+% Four comparisons, four answers: isolated kernels, full-model B=64,
+% real sequences, and training. The section is motivated by OOM prevention
+% at high N, but it also carries the measured speedup against the dense
+% baseline. The cutoff accuracy tradeoff is part of the same decision.
+%
+% SPEC 0069 rework: the architecture table and benchmark-design frames are
+% absorbed into the isolated-speed footnote (T1), mask cost and dispatch
+% are one frame (T2), the discarded candidates moved to backup B16 (T3),
+% the component-ratio frame moved to backup B17 (T4), the K-sweep gained
+% the DeepCell transfer line (T6), the real-sequence frame gained the
+% synthetic-vs-real contrast (T7), and the recommendation training row was
+% precision-fixed (T5).
+%
+% Visual language is reused from the previous deck: TikZ cards from the
+% opening/diagnostic frames, report figures in place, and the report's
+% compact tables. No new figure is generated.
+% ======================================================================
+
+% ----------------------------------------------------------------------
+% Part I divider.
+% ----------------------------------------------------------------------
+\talksectiondividerlabeled{partI}{Part I: Sparse attention at scale}{Four comparisons, four answers: isolated kernels, full-model $B{=}64$, real sequences, training.}
+
+% ----------------------------------------------------------------------
+% Isolated kernel speed.
+% (a) Why: the first comparison is the operator-level ranking.
+% (b) What: inference sweep at B=64 across the measured N grid. SPEC 0069
+%     T14 (owner directive): the setup footnote was removed; the speaker
+%     and the Part I divider carry the setup, backup B9 the config table.
+% (c) Novel: production-batch ranking, not a launch-bound B=1 crossover.
+% (d) Interpretation: DenseFlash is fastest to 16k; SparseGather only at
+%     32k. This is not yet the deployment answer.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{DenseFlash leads to $N{=}16384$; SparseGather at $N{=}32768$}
+  \centering
+  \includegraphics[width=0.86\textwidth,height=0.62\textheight,keepaspectratio]{01_speed_vs_n_h100.pdf}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Memory cliff.
+% (a) Why: time alone hides the deployment cliff.
+% (b) What: memory across the measured grid at B=64, plus the 32k rows.
+% (c) Novel: measured OOM points and the speed/memory frontier.
+% (d) Interpretation: memory decides the large-N choice; Gather is faster
+%     but 8x FlexAttention's memory.
+% ----------------------------------------------------------------------
+\begin{frame}
+  \talktitle{At high $N$, memory is the cliff, not time}
+  \centering
+  \includegraphics[width=0.86\textwidth,height=0.64\textheight,keepaspectratio]{04_memory_vs_n.pdf}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Mask cost and dispatch, merged (SPEC 0069 T2).
+% (a) Why: the proposal's "mask disables FlashAttention" premise and the
+%     mask-cost forensics carry one claim: the cost is caller-side, not
+%     the kernel.
+% (b) What: construction and bool-materialization cards plus the dispatch
+%     and memory verdict in one bottom line.
+% (c) Novel: route-level black-box correction; the fused cuDNN label does
+%     not buy flash memory for the masked route.
+% (d) Interpretation: masked SDPA reaches a flash-class kernel, but the
+%     dense additive mask keeps time and memory quadratic.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{The mask cost is caller-side; the dense mask still sets memory}
+  \centering
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[height=0.44\textheight,keepaspectratio]{mask_construction_panel.png}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        card/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
+          text width=44mm, align=center, inner sep=2.2mm, font=\small,
+          text=talkgray},
+      ]
+        \node[card] (one) at (0,0) {%
+          {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{4.41 ms}}}\par
+          \vspace{1mm}
+          {\scriptsize mask construction at $N{=}8192$}\par
+          {\scriptsize 14$\times$ the kernel call it feeds}%
+        };
+        \node[card, below=3mm of one] (two) {%
+          {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{1032 MB}}}\par
+          \vspace{1mm}
+          {\scriptsize bool mask materialized to float}\par
+          {\scriptsize 1.97 ms at $N{=}8192$}%
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+
+  {\small Proposal premise ``mask disables FlashAttention''\scite{dao2022flashattention,dao2024flashattention2}: holds for FA2 only. Masked SDPA reaches fused cuDNN, yet the dense additive mask keeps memory quadratic: 36.3 GB at $N{=}4096$ ($B{=}64$), OOM at $N{=}8192$; flash stays linear.\par}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Cutoff ablation, result.
+% (a) Why: the cutoff is often treated as a pure compute knob; test whether
+%     removing it is accuracy-neutral.
+ % (b) What: 6-fold leave-one-condition-out, DenseFlash versus
+ %     RelativePositionalAttention, 2 seeds.
+% (c) Novel: to our knowledge, the first Trackastra cutoff ablation.
+% (d) Interpretation: removing the cutoff is not accuracy-neutral; the
+%     effect is one-signed but small relative to cross-condition spread.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Removing the cutoff is worse in 12/12 fold-seed cells}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{58mm}p{72mm}@{}}
+    \toprule
+    \textbf{Result} & \textbf{Value}\\
+    \midrule
+    Worse fold--seed cells & 12/12 (6 folds $\times$ 2 seeds)\\
+    Pooled AOGM penalty & $+47.5$ [32.1, 62.0]\\
+    Design & 6-fold LOCO; paired\\
+    Caveat & 2 seeds; no significance test\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Cutoff ablation, mechanism.
+% (a) Why: the direction matters for the recommendation.
+% (b) What: AOGM-A/D decomposition and masked-fraction occupancy.
+% (c) Novel: the cutoff acts as a locality constraint, not a division knob.
+% (d) Interpretation: link quality and track continuity, not divisions.
+% ----------------------------------------------------------------------
+% ----------------------------------------------------------------------
+% Cutoff ablation, mechanism.
+% (a) Why: the direction matters for the recommendation.
+% (b) What: AOGM-A/D decomposition cards; the masked-fraction cards are
+%     trimmed to one compact card (SPEC 0069 T12; the per-frame
+%     distribution figure is backup B3).
+% (c) Novel: the cutoff acts as a locality constraint, not a division knob.
+% (d) Interpretation: link quality and track continuity, not divisions.
+% ----------------------------------------------------------------------
+\begin{frame}
+  \talktitle{The cutoff buys link quality and track continuity, not divisions}
+  \centering
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        card/.style={draw=talkteal!50, fill=talklight, rounded corners=1.5mm,
+          text width=52mm, align=center, inner sep=2.4mm, font=\small,
+          text=talkgray},
+      ]
+        \node[card] (one) at (0,0) {%
+          {\fontsize{3.6mm}{4.4mm}\selectfont\textcolor{tudblue}{\textbf{$+32.0$}}}\par
+          {\scriptsize association (AOGM-A)}%
+        };
+        \node[card, below=3mm of one] (two) {%
+          {\fontsize{3.6mm}{4.4mm}\selectfont\textcolor{tudblue}{\textbf{$+15.5$}}}\par
+          {\scriptsize detection (AOGM-D)}%
+        };
+        \node[card, below=3mm of two] (three) {%
+          {\scriptsize missed divisions unchanged in every fold--seed cell}%
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        card/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
+          text width=52mm, align=center, inner sep=2.4mm, font=\small,
+          text=talkgray},
+      ]
+        \node[card] (one) at (0,0) {%
+          {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{42.7\%}}}\par
+          {\scriptsize pair-weighted mean masked fraction}\par
+          {\scriptsize median 23.2\%; 25.5\% (cib) to 54.4\% (rpsM)}%
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% K-sweep.
+% (a) Why: the sparse design needs a neighbour budget, not just an
+%     architecture.
+% (b) What: multi-seed K-sweep on vanvliet; in-sample and held-out trpL;
+%     DeepCell transfer line added (SPEC 0069 T6, sec:deepcell).
+% (c) Novel: smallest K that is safe both in-sample and at the held-out knee;
+%     sparse K also transfers across datasets.
+% (d) Interpretation: K=16 is the safe default; K=8 fails held-out.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{$K{=}16$ is the safe default; $K{=}8$ fails held-out}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\tabcolsep}{7pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    $K$ & In-sample AOGM & Held-out \texttt{trpL} AOGM\\
+    \midrule
+    dense & 200.8 & 43.3\\
+    16 & 201.8 & 51.0\\
+    8 & 203.0 & 73.0\\
+    32 & 204.9 & 43.9\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% What we discarded: moved to backup B16 (SPEC 0069 T3). Outside-candidate
+% outcomes are Q&A material; the main deck keeps the four comparisons and
+% the cutoff tradeoff.
+% ----------------------------------------------------------------------
+
+% ----------------------------------------------------------------------
+% Full-model B=64 speed.
+% (a) Why: the isolated kernel ranking is not the deployment answer.
+% (b) What: full chain at B=64, linker skipped, N=4096; absorbs the former
+%     component-ratio frame as a footnote (SPEC 0069 T4; the ratio figure
+%     moved to backup B17).
+% (c) Novel: component ratios against the dense baseline in the real chain.
+% (d) Interpretation: SparseMask is 1.990x total and 3.083x forward;
+%     SparseGather is 1.352x total and 1.522x forward; FlexAttention is
+%     1.411x total and 1.869x forward; SparseMask stays fastest at
+%     N=8192 (1975.5 vs 2203.1 vs 2807.7 ms; v2 rerun, job 4558334).
+% ----------------------------------------------------------------------
+\begin{frame}[c,label=fullmodelb64]
+  \talktitle{At $B{=}64$, SparseMask is 2$\times$ faster at $N{=}4096$}
+  \centering
+  \includegraphics[width=0.86\textwidth,height=0.62\textheight,keepaspectratio]{full_model_inference_grid_b64_parts_forward_time.pdf}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Full-model B=64 memory.
+% (a) Why: the speedup only matters if the variant fits the shape.
+% (b) What: total peak reserved VRAM at B=64; OOM cells visible.
+% (c) Novel: deployment memory, not the isolated attention kernel.
+% (d) Interpretation: at N=8192 the dense variants OOM; SparseMask fits
+%     with 85,638 MB; FlexAttention with 50,054 MB; SparseGather with
+%     56,966 MB (v2 rerun, job 4558334).
+% ----------------------------------------------------------------------
+\begin{frame}
+  \talktitle{At $N{=}8192$, memory decides: dense OOMs, sparse fits}
+  \centering
+  \includegraphics[width=0.82\textwidth,height=0.60\textheight,keepaspectratio]{full_model_inference_grid_b64_parts_memory.pdf}\par
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Real-sequence aggregate at N=32768.
+% (a) Why: the synthetic ten-frame B=1 grid made the linker look dominant;
+%     the contrast is the insight (SPEC 0069 T7).
+% (b) What: the actual Trackastra pipeline over real vanvliet prefixes.
+% (c) Novel: real per-frame density gives a 13.8% linker share versus
+%     99.3--99.7% in the synthetic B=1 stress test (backup B15, v2 rerun).
+% (d) Interpretation: prediction and feature extraction dominate; measure
+%     on real prefixes, not synthetic grids.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Real sequences: prediction dominates; linker 14\%}
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.58\textheight,keepaspectratio]{real_sequence_pipeline_stage_shares.pdf}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Training module share.
+% (a) Why: kernel speedup matters only if attention is a large step share.
+% (b) What: instrumented phase decomposition (five H100 nodes); Amdahl
+%     bound with the measured per-epoch difference.
+% (c) Novel: end-to-end training bound with measured shares.
+% (d) Interpretation: attention is 10.05%; the norm chain is 38.7%; the
+%     measured difference is 2.9% within +/-6%.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Training: attention is 10\%, the norm chain is 39\%}
+  \centering
+  \vspace{2mm}
+  \begin{tikzpicture}[
+    x=1mm, y=1mm,
+    card/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
+      text width=38mm, align=center, inner sep=2mm, minimum height=20mm,
+      font=\small, text=talkgray},
+  ]
+    \node[card, anchor=north] at (-46,0) {%
+      {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{10.05\%}}}\par
+      \vspace{1mm}
+      {\scriptsize attention share of the step ($s{\approx}0.098$)}\par
+      {\scriptsize forward-only: ${\sim}60\%$ of GPU kernel time}%
+    };
+    \node[card, anchor=north] at (0,0) {%
+      {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{38.7\%}}}\par
+      \vspace{1mm}
+      {\scriptsize normalization chain; 75 of 194\,ms per step}\par
+      {\scriptsize host-side: 240 device synchronizations/step}%
+    };
+    \node[card, anchor=north] at (46,0) {%
+      {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{1.044}}}\par
+      \vspace{1mm}
+      {\scriptsize Amdahl bound at $k{\approx}1.75$}\par
+      {\scriptsize measured 2.9\%, within ${\approx}6\%$ spread}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Inference module share: moved to backup B17 (SPEC 0069 T4). The total and
+% forward ratios and the N=8192 times live on the full-model speed frame's
+% footnote; the per-component ratio figure is Q&A material.
+% ----------------------------------------------------------------------
+
+% ----------------------------------------------------------------------
+% Recommendation by regime.
+% (a) Why: the four comparisons do not support one global winner.
+% (b) What: regime rows with the evidence that decides each.
+% (c) Novel: the recommendation is conditioned on training, B=64, and B=1.
+% (d) Interpretation: keep the cutoff; do not optimize attention for
+%     training (SPEC 0069 T5); SparseMask is an inference-regime choice.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Recommend by regime, not by kernel benchmark}
+  \centering
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+  \footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\tabcolsep}{1.8mm}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{30mm}>{\raggedright\arraybackslash}p{58mm}>{\raggedright\arraybackslash}p{60mm}@{}}
+    \toprule
+    \textbf{Regime} & \textbf{Recommendation} & \textbf{Evidence}\\
+    \midrule
+    Training, vanvliet scale & Keep the cutoff; set $K{=}16$; attention is not the training bottleneck; target the norm chain & Attention 10.05\% of step; Amdahl 1.044; measured 2.9\% $\pm$6\%\\
+    Inference, $B{=}64$ & SparseMask through $N{=}8192$; FlexAttention for small $N$ and lowest VRAM; SparseGather for large-$N$ forward & 1.990$\times$ total at 4096; fits 8192 where dense OOMs\\
+    Inference, real sequences & Measure on real sequence prefixes & Linker 13.8\%; predict 60.8\%; 1,489 detections/s at $N{=}32{,}768$\\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
