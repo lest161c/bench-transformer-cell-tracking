@@ -16,7 +16,9 @@ The intermediate table is written to
 mean-across-test-videos aggregation (Bacteria 8.81 +/- 2.11, DeepCell
 19.35 +/- 0.76; see labbook 2026-10-15, not the superseded 48.67 artifact).
 Reference rows are Achard Tables 3.4/3.5 point estimates with the published
-spread where reported (General-2D has none); they are not multiseed runs.
+spread where reported (General-2D has none); they are not multiseed runs. The
+deck provenance variant also shows Original Trackastra (greedy, GT detections),
+a like-for-like caveat row kept out of the report figure.
 
 Run from the repository root::
 
@@ -60,6 +62,7 @@ DEEPCLL_SOURCE = (
     "(ours 91/27 head split)"
 )
 REFERENCE_SOURCE = "papers/cyril_thesis.txt (Achard Tables 3.4/3.5)"
+GT_SOURCE = "Trackastra paper [34] (greedy, GT detections)"
 
 # (dataset, method, mean, std-or-None, provenance, source)
 PROVENANCE_ROWS = [
@@ -68,11 +71,13 @@ PROVENANCE_ROWS = [
     ("bacteria", "WRFEAT-DO", 11.25, 3.67, "reference", REFERENCE_SOURCE),
     ("bacteria", "CoTracker3", 20.81, 5.41, "reference", REFERENCE_SOURCE),
     ("bacteria", "General-2D", 49.58, None, "reference", REFERENCE_SOURCE),
+    ("bacteria", "Orig. TA", 29.0, None, "reference-gt", GT_SOURCE),
     ("deepcell", "ours", 19.35, 0.76, "ours", DEEPCLL_SOURCE),
     ("deepcell", "SAM2.1", 19.93, 1.15, "reference", REFERENCE_SOURCE),
     ("deepcell", "WRFEAT-DO", 19.31, 0.55, "reference", REFERENCE_SOURCE),
     ("deepcell", "CoTracker3", 18.62, 0.99, "reference", REFERENCE_SOURCE),
     ("deepcell", "General-2D", 23.04, None, "reference", REFERENCE_SOURCE),
+    ("deepcell", "Orig. TA", 11.9, None, "reference-gt", GT_SOURCE),
 ]
 
 
@@ -88,12 +93,18 @@ def _write_provenance_csv() -> None:
                              "" if std is None else std, provenance, source])
 
 
-def _rows_for(dataset: str) -> list[tuple]:
-    """Return (label, mean, std, provenance) rows for one dataset."""
+def _rows_for(dataset: str, include_gt: bool = False) -> list[tuple]:
+    """Return (label, mean, std, provenance) rows for one dataset.
+
+    ``include_gt`` is off for the report figure (like-for-like only) and on
+    for the deck provenance variant, which also shows the Original
+    Trackastra greedy row with GT detections.
+    """
     return [
         (method, mean, std, provenance)
         for row_dataset, method, mean, std, provenance, _ in PROVENANCE_ROWS
         if row_dataset == dataset
+        and (include_gt or provenance != "reference-gt")
     ]
 
 
@@ -105,11 +116,18 @@ def _panel(ax, rows, title: str, show_provenance: bool) -> None:
     stds = [row[2] if row[2] is not None else 0.0 for row in rows]
 
     if show_provenance:
-        colors = [
-            OKABE["vermilion"] if row[3] == "ours" else OKABE["neutral"]
-            for row in rows
-        ]
-        hatches = [None if row[3] == "ours" else "//" for row in rows]
+        colors = []
+        hatches = []
+        for row in rows:
+            if row[3] == "ours":
+                colors.append(OKABE["vermilion"])
+                hatches.append(None)
+            elif row[3] == "reference-gt":
+                colors.append(OKABE["black"])
+                hatches.append("xx")
+            else:
+                colors.append(OKABE["neutral"])
+                hatches.append("//")
     else:
         colors = [OKABE["vermilion"] if row[3] == "ours"
                   else OKABE["blue"] for row in rows]
@@ -140,10 +158,13 @@ def _panel(ax, rows, title: str, show_provenance: bool) -> None:
         if show_provenance else max(values)
     )
     ax.set_ylim(0, y_top * 1.15)
-    for xi, value, std in zip(x, values, stds):
+    for xi, value, std, row_provenance in zip(x, values, stds, provenance):
         text_top = value + (std if show_provenance else 0.0)
         offset = 0.5 if show_provenance else 0.0
-        ax.text(xi, text_top + offset, f"{value:g}",
+        label_text = f"{value:g}"
+        if show_provenance and row_provenance == "reference-gt":
+            label_text += " GT"
+        ax.text(xi, text_top + offset, label_text,
                 ha="center", va="bottom", fontsize=7)
     ax.spines[["top", "right"]].set_visible(False)
 
@@ -196,14 +217,15 @@ def render_report() -> None:
 def render_provenance() -> None:
     """Render the deck variant: ours +/- std, reference grey/hatched."""
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.2))
-    _panel(axes[0], _rows_for("bacteria"), "Bacteria (in-domain)", True)
-    _panel(axes[1], _rows_for("deepcell"), "DeepCell (held out)", True)
+    _panel(axes[0], _rows_for("bacteria", include_gt=True), "Bacteria (in-domain)", True)
+    _panel(axes[1], _rows_for("deepcell", include_gt=True), "DeepCell (held out)", True)
     fig.tight_layout()
     fig.subplots_adjust(bottom=0.27)
     _save(
         fig, PROVENANCE_OUT,
         "Ours = 3-seed mean+/-std; reference rows grey/hatched from Achard "
-        "Tables 3.4/3.5 with the published spread where reported (General-2D none).",
+        "Tables 3.4/3.5 with the published spread where reported (General-2D none); "
+        "Orig. Trackastra is black/xx-hatched: greedy, GT detections, not like-for-like.",
     )
     print(f"Wrote {PROVENANCE_OUT} and sidecar")
 
