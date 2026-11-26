@@ -38,7 +38,7 @@
   \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{20_mask_decomposition.pdf}\par
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{Where the masked route's caller-side time and memory go at $d_{\text{head}}{=}64$: construction dominates from $N{\ge}4096$, carrying is secondary, and the bool$\to$float materialization adds the peak.}\par}
+  {\footnotesize\textcolor{talkgray}{Mask cost at $d_{\text{head}}{=}64$: construction dominates $N{\ge}4096$; carriage secondary; bool$\to$float adds the peak.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -117,7 +117,7 @@
 
   \end{minipage}
   \par\vspace{2mm}
-  {\footnotesize\textcolor{talkgray}{Method: 3 seeds; in-sample = 5 training conditions; held-out = trpL; bootstrap = sequence-level, 10{,}000 replicates, stratified by seed. $K{=}2$/$K{=}8$ were trained with trpL held out.}\par}
+  {\footnotesize\textcolor{talkgray}{3 seeds; in-sample 5 conditions; held-out trpL; sequence bootstrap 10k, stratified by seed; $K{=}2/8$: trpL held out.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -195,7 +195,7 @@
 \begin{frame}
   \talktitle{Coordinate-only solvers recover the warp labels}
   \centering
-  {\small\textcolor{talkgray}{Why: if coordinates alone recover $i\mapsto T(i)$, the pretext teaches position, not appearance.}\par}
+  {\small\textcolor{talkgray}{Why: coordinate-only recovery of $i\mapsto T(i)$ $\Rightarrow$ position, not appearance.}\par}
   \vspace{6mm}
 
   \small
@@ -216,7 +216,7 @@
   {\scriptsize\textcolor{talkgray}{Applied = affine $10^\circ$ + jitter 4 + dropout 0.1; wider = $25^\circ$ + jitter 8 + dropout 0.1.}\par}
   \vspace{6mm}
 
-  {\small\textcolor{talkgray}{Even the weaker ICP recovers 85\% of the labels; the pretext is largely a coordinate task.}\par}
+  {\small\textcolor{talkgray}{Coordinate task: ICP 85\%, warp fit 98\%, chance 3\%.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -232,7 +232,7 @@
   \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{amdahl_sparsemask.pdf}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{$s$ = attention share ($0.098$); SparseMask $k\approx2.3$ ($B{=}64$, $N{=}512$) gives $S_{\mathrm{e2e}}\approx1.06$. Measured DenseFlash swap $2.9\%$, within the ${\approx}6\%$ spread; DenseFlash is not deployable (no cutoff).}\par}
+  {\footnotesize\textcolor{talkgray}{$s{=}0.098$; SparseMask $k{\approx}2.3$ ($B{=}64$, $N{=}512$) $\rightarrow S_{\mathrm{e2e}}{\approx}1.06$. DenseFlash swap $2.9\%$ (cross-check, ${\approx}6\%$ spread); not deployable.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------

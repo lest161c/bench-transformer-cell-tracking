@@ -175,7 +175,7 @@
   \includegraphics[width=0.86\textwidth,height=0.57\textheight,keepaspectratio]{01_speed_vs_n_h100.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Isolated per-layer kernels, inference, $B{=}64$, fp16; SparseGather pays per-token $K/V$ copies, so it is slower than dense below the crossover.}\par}
+  {\small\textcolor{talkgray}{Isolated per-layer, inference, $B{=}64$, fp16. Gather: per-token $K/V$ copies; slower below crossover.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -214,8 +214,8 @@
   \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{mask_cost_scaling.pdf}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{At $N{=}8192$: build 4.41\,ms, bool$\to$float 1.97\,ms, masked kernel 0.66\,ms (unmasked 0.31\,ms); stored bias 1032\,MB vs kernel 5\,MB.}\par}
-  {\small\textcolor{talkgray}{Caching removes the distance rebuild, not the mask: a time fix, not a memory fix.}\par}
+  {\footnotesize\textcolor{talkgray}{$N{=}8192$: 4.41\,ms build $\cdot$ 1.97\,ms materialize $\cdot$ 0.66/0.31\,ms kernel $\cdot$ 1032 vs 5\,MB store.}\par}
+  {\small\textcolor{talkgray}{Cache: distance only; mask stays.}\par}
 \end{frame}
 
 
@@ -314,7 +314,7 @@
   \includegraphics[width=0.86\textwidth,height=0.57\textheight,keepaspectratio]{full_model_inference_grid_b64_parts_forward_time.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Full model, inference, $B{=}64$ (linker skipped). The full-model grid ends at $N{=}8192$; beyond that only isolated-kernel data exists, and dense OOMs at $8192$.}\par}
+  {\small\textcolor{talkgray}{Full model, inference, $B{=}64$ (linker skipped). Grid ends at 8192; beyond: isolated-kernel only; dense OOM.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -369,7 +369,7 @@
   \includegraphics[width=0.94\textwidth,height=0.54\textheight,keepaspectratio]{real_sequence_pipeline_stage_shares_fastrp.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Full Trackastra\scite{gallusser2024trackastra} pipeline, real vanvliet\scite{vanvliet2018} prefixes. Attention sits inside predict; the stage profiler logs predict as one number, so resolving it needs a sub-stage rerun (not done).}\par}
+  {\small\textcolor{talkgray}{Full Trackastra\scite{gallusser2024trackastra} pipeline, real vanvliet\scite{vanvliet2018} prefixes. Attention inside predict; profiler logs predict as one number; sub-stage rerun needed (not done).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
