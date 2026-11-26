@@ -362,12 +362,12 @@
 % sec:eval_speed dist_cache paragraph).
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Distance-cache effect}
+  \talktitle{Distance cache vs KNN-build cost}
   \centering
   \includegraphics[width=0.85\textwidth,height=0.58\textheight,keepaspectratio]{16_dist_cache_effect.pdf}\par
   \vspace{2mm}
 
-  {\footnotesize Single-layer forward-only operator ratios; epoch-level effect bounded to ${\approx}1.02$--$1.04\times$.\par}
+  {\footnotesize CachedDist: distance rebuild off/on; SparseMask: KNN build inside/outside forward (not a cache).\par}
 
 
 \end{frame}
