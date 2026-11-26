@@ -262,7 +262,7 @@
   \includegraphics[width=0.82\textwidth,height=0.62\textheight,keepaspectratio]{backward_pass.pdf}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{$N{=}8192$, $K{=}16$: sparse backwards stay flash-class (${\approx}1.8\times$ DenseFlash); the quadratic cost is in the CachedDistAttention forward. SparseGather is heaviest (2.55\,ms backward) and its training-forward OOMs at 32k (autograd retains $K/V$).}\par}
+  {\footnotesize\textcolor{talkgray}{$N{=}8192$, $K{=}16$: sparse backwards stay flash-class; CachedDist's quadratic cost is forward-only.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -288,7 +288,7 @@
   \end{tabular}
   \vspace{4mm}
 
-  {\footnotesize\textcolor{talkgray}{Why: separate feature reliance from per-cell identity. Zeroing breaks the head (OOD probe, not a no-feature trained baseline), but shuffling identity costs only $+0.94$ AOGM; the head consumes features without depending on their identity alone.}\par}
+  {\footnotesize\textcolor{talkgray}{Zeroed = OOD break; shuffled $+0.94$ only; features used, identity weak.}\par}
 \end{frame}
 
 \begin{frame}
@@ -307,7 +307,7 @@
   \end{tabular}
   \vspace{4mm}
 
-  {\footnotesize\textcolor{talkgray}{Why: the reference cosine protocol uses raw embedding similarity. Same- and different-cell cosines differ by only 0.019, so a 0.5 threshold links nearly every pair and the tracker over-links; the protocol is not discriminative on these embeddings.}\par}
+  {\footnotesize\textcolor{talkgray}{Cosine gap 0.019; 0.5 threshold over-links; not discriminative.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
