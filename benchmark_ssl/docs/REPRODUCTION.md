@@ -277,8 +277,8 @@ table. The table is written to
 (`dataset,method,mean,std,provenance,source`). Ours rows are the corrected
 mean-across-test-videos aggregation (Bacteria 8.81 +/- 2.11, DeepCell
 19.35 +/- 0.76; labbook 2026-10-15, not the superseded 48.67 artifact).
-Reference rows are Achard Tables 3.4/3.5 point estimates with no multiseed
-spread, so their `std` is blank.
+Reference rows are Achard Tables 3.4/3.5 point estimates with the published
+spread where reported (General-2D has none); they are not multiseed runs.
 
 ```bash
 python benchmark_ssl/src/analysis/generate_feature_injection_figure.py

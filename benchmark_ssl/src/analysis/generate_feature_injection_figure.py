@@ -15,8 +15,8 @@ The intermediate table is written to
 ``dataset,method,mean,std,provenance,source``. Ours values are the corrected
 mean-across-test-videos aggregation (Bacteria 8.81 +/- 2.11, DeepCell
 19.35 +/- 0.76; see labbook 2026-10-15, not the superseded 48.67 artifact).
-Reference rows are the published Achard Tables 3.4/3.5 point estimates; they
-have no multiseed spread in this comparison, so their ``std`` is blank.
+Reference rows are Achard Tables 3.4/3.5 point estimates with the published
+spread where reported (General-2D has none); they are not multiseed runs.
 
 Run from the repository root::
 
@@ -64,14 +64,14 @@ REFERENCE_SOURCE = "papers/cyril_thesis.txt (Achard Tables 3.4/3.5)"
 # (dataset, method, mean, std-or-None, provenance, source)
 PROVENANCE_ROWS = [
     ("bacteria", "ours", 8.81, 2.11, "ours", OURS_SOURCE),
-    ("bacteria", "SAM2.1", 7.00, None, "reference", REFERENCE_SOURCE),
-    ("bacteria", "WRFEAT-DO", 11.25, None, "reference", REFERENCE_SOURCE),
-    ("bacteria", "CoTracker3", 20.81, None, "reference", REFERENCE_SOURCE),
+    ("bacteria", "SAM2.1", 7.00, 2.14, "reference", REFERENCE_SOURCE),
+    ("bacteria", "WRFEAT-DO", 11.25, 3.67, "reference", REFERENCE_SOURCE),
+    ("bacteria", "CoTracker3", 20.81, 5.41, "reference", REFERENCE_SOURCE),
     ("bacteria", "General-2D", 49.58, None, "reference", REFERENCE_SOURCE),
     ("deepcell", "ours", 19.35, 0.76, "ours", DEEPCLL_SOURCE),
-    ("deepcell", "SAM2.1", 19.93, None, "reference", REFERENCE_SOURCE),
-    ("deepcell", "WRFEAT-DO", 19.31, None, "reference", REFERENCE_SOURCE),
-    ("deepcell", "CoTracker3", 18.62, None, "reference", REFERENCE_SOURCE),
+    ("deepcell", "SAM2.1", 19.93, 1.15, "reference", REFERENCE_SOURCE),
+    ("deepcell", "WRFEAT-DO", 19.31, 0.55, "reference", REFERENCE_SOURCE),
+    ("deepcell", "CoTracker3", 18.62, 0.99, "reference", REFERENCE_SOURCE),
     ("deepcell", "General-2D", 23.04, None, "reference", REFERENCE_SOURCE),
 ]
 
@@ -198,7 +198,7 @@ def render_provenance() -> None:
     _save(
         fig, PROVENANCE_OUT,
         "Ours = 3-seed mean+/-std; reference rows grey/hatched from Achard "
-        "Tables 3.4/3.5 (no multiseed spread in this comparison).",
+        "Tables 3.4/3.5 with the published spread where reported (General-2D none).",
     )
     print(f"Wrote {PROVENANCE_OUT} and sidecar")
 
