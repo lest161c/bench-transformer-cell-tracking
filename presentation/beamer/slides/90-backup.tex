@@ -193,40 +193,30 @@
 % Sources: tab:app_pretext and sec:pretext.
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Warp labels are recoverable from coordinates alone}
+  \talktitle{Coordinate-only solvers recover the warp labels}
   \centering
-  \scriptsize
-  \renewcommand{\arraystretch}{1.2}
-  \setlength{\tabcolsep}{2mm}
-  {\footnotesize\textcolor{talkgray}{Question: does the pretext's label $i\mapsto T(i)$ require appearance, or can it be solved from positions? Test: recover the true correspondence with coordinate-only solvers; numbers = true-identity accuracy.}\par}
-  \vspace{2mm}
-  \begin{minipage}{0.92\textwidth}
-    \centering
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{30mm}ccp{48mm}@{}}
-      \toprule
-      \textbf{Coordinate-only solver} & \textbf{Applied} & \textbf{Wider} & \textbf{What it is} \\
-      \midrule
-      Random guess & 0.032 & 0.031 & chance baseline \\
-      ICP\scite{besl1992method} & 0.854 & 0.629 & iterative closest point \\
-      Warp-family solver & \textbf{0.982} & \textbf{0.900} & Umeyama\scite{umeyama1991least} fit + Hungarian\scite{kuhn1955hungarian} \\
-      Oracle & 0.999 & 0.933 & true correspondence (upper bound) \\
-      \bottomrule
-    \end{tabular*}
+  {\small\textcolor{talkgray}{Why: if coordinates alone recover $i\mapsto T(i)$, the pretext teaches position, not appearance.}\par}
+  \vspace{6mm}
 
-    \vspace{4mm}
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{60mm}p{52mm}@{}}
-      \toprule
-      \textbf{Collapse audit (pretext training)} & \textbf{Value} \\
-      \midrule
-      Random init / warp pretext / matched control & 0.500 / 0.500 / 0.500 \\
-      Pretext SSL loss & 0.161 (entropy floor) \\
-      Matched control pool loss & 0.10 vs 0.188 floor \\
-      \bottomrule
-    \end{tabular*}
-  \end{minipage}
-  \vspace{2mm}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\tabcolsep}{9mm}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Coordinate-only solver} & \textbf{Applied warp (acc.)} & \textbf{Wider warp (acc.)} \\
+    \midrule
+    Random & 0.032 & 0.031 \\
+    ICP (registration)\scite{besl1992method} & 0.854 & 0.629 \\
+    Warp fit (Umeyama + Hungarian)\scite{umeyama1991least,kuhn1955hungarian} & \textbf{0.982} & \textbf{0.900} \\
+    Oracle (true correspondence) & 0.999 & 0.933 \\
+    \bottomrule
+  \end{tabular}}
+  \par\vspace{2mm}
+  {\scriptsize\textcolor{talkgray}{Applied = affine $10^\circ$ + jitter 4 + dropout 0.1; wider = $25^\circ$ + jitter 8 + dropout 0.1.}\par}
+  \vspace{6mm}
 
-  {\footnotesize\textcolor{talkgray}{Applied = affine $10^\circ$ + jitter 4 + dropout 0.1; wider = $25^\circ$ + jitter 8 + dropout 0.1. Lower table audits pretext training, not the downstream head; all arms at chance (BCE all-negative stationary point).}\par}
+  {\small\textcolor{talkgray}{Even the weaker ICP recovers 85\% of the labels; the pretext is largely a coordinate task.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
