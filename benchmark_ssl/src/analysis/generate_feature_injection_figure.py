@@ -135,10 +135,15 @@ def _panel(ax, rows, title: str, show_provenance: bool) -> None:
     ax.set_xticklabels(labels, rotation=30, ha="right", fontsize=6.4)
     ax.set_ylabel("AOGM")
     ax.set_title(title, fontsize=9, pad=8)
-    ax.set_ylim(0, max(values) * 1.20)
-    height_offset = 0.4 if show_provenance else 0.0
-    for xi, value in zip(x, values):
-        ax.text(xi, value + height_offset, f"{value:g}",
+    y_top = (
+        max(value + std for value, std in zip(values, stds))
+        if show_provenance else max(values)
+    )
+    ax.set_ylim(0, y_top * 1.15)
+    for xi, value, std in zip(x, values, stds):
+        text_top = value + (std if show_provenance else 0.0)
+        offset = 0.5 if show_provenance else 0.0
+        ax.text(xi, text_top + offset, f"{value:g}",
                 ha="center", va="bottom", fontsize=7)
     ax.spines[["top", "right"]].set_visible(False)
 
