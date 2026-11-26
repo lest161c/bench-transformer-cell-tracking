@@ -1,0 +1,26 @@
+{
+  "figure": "talk_dist_cache_cacheddist",
+  "generator": "presentation/beamer/scripts/generate_talk_dist_cache.py",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/report-shorten/figs/16_dist_cache_effect.meta.json"
+  ],
+  "values": [
+    {
+      "N": 256,
+      "ratio": 1.7551020408163265
+    },
+    {
+      "N": 512,
+      "ratio": 1.7317073170731707
+    },
+    {
+      "N": 1024,
+      "ratio": 1.7246963562753037
+    },
+    {
+      "N": 2048,
+      "ratio": 1.2573964497041419
+    }
+  ],
+  "note": "CachedDistAttention only: per-layer distance rebuild (cache off) vs shared distances (cache on), single-layer forward. The SparseMask KNN-build ratio is a different experiment and is not plotted here."
+}
