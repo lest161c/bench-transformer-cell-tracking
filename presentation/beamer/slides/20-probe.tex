@@ -1,0 +1,293 @@
+% ======================================================================
+% 20-probe.tex -- Part II opener: what carries the association signal.
+%
+% SPEC 0072 frame order (owner critiques 6+7+8): Part II divider; the
+% probe's experimental-setup diagram as the first Part II content frame;
+% the merged probe table; the ScaledCNN how-and-why frame. The injection
+% result follows in 40-injection.tex; augmented-pair pretraining is the
+% last main-content section in 30-ssl.tex.
+%
+% SPEC 0069 T9 had merged the probe schematic and the two protocol tables
+% into one table frame; SPEC 0072 restores the setup diagram as its own
+% frame (owner directive) and adds the encoder provenance frame (owner
+% critique 7, presentation content only). Coordinates-only candidate
+% construction, K=8 coverage, and the seed protocol live in the setup
+% frame's footnote; the full table with spreads stays in backup B6.
+% ======================================================================
+
+% ----------------------------------------------------------------------
+% Part II divider.
+% ----------------------------------------------------------------------
+\talksectiondividerlabeled{partII}{Part II: What carries association signal?}{The probe, the picked frozen encoder, and the open augmented-pair branch.}
+
+% ----------------------------------------------------------------------
+% Probe setup (SPEC 0072, owner critique 6; bottom protocol line removed
+% by owner rev 3: the diagram carries the design, the protocol lives in
+% the report sec:probe_protocol and backup B6).
+% (a) Why: the probe's validity rests on its construction; the setup diagram
+%     makes the leak-free design visible before any result.
+% (b) What: left, candidate construction: the K=8 nearest cells in frame
+%     t+1 by centroid distance, coordinates only, so no feature can select
+%     its own shortlist; right, the scorer: a shared two-layer MLP over
+%     anchor-candidate pairs, softmax over the K candidates (report
+%     fig:probe_mlp; a linear scorer serves as control).
+% (c) Novel: coordinates-only candidate construction for a feature probe.
+% (d) Interpretation: measures re-identification among plausible neighbours,
+%     not tracking; the speaker carries normalisation, seeds, and the two
+%     evaluation protocols.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{The probe: coordinates pick, features rank}
+  \centering
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        x=1mm, y=1mm,
+        cell/.style={circle, draw=talkgray!40, fill=talklight, inner sep=1.6pt},
+        anchorcell/.style={cell, fill=talkorange!30, draw=talkorange},
+        cand/.style={cell, fill=talkteal!30, draw=talkteal},
+        other/.style={cell, fill=talkgray!15, draw=talkgray!40},
+        arr/.style={-{Latex[length=1.8mm]}, thick, draw=talkteal!60},
+      ]
+        \node[font=\scriptsize, text=talkgray] at (-14, 17) {frame $t$};
+        \node[font=\scriptsize, text=talkgray] at (13, 17) {frame $t{+}1$};
+        \draw[talkgray!30, dashed] (-1, -12) -- (-1, 14);
+        \node[anchorcell] (a) at (-14, 2) {};
+        \node[other] at (-20, 8) {};
+        \node[other] at (-9, 9) {};
+        \node[other] at (-18, -6) {};
+        \node[other] at (-8, -8) {};
+        \node[cand] (c1) at (12, 6) {};
+        \node[cand] (c2) at (18, 1) {};
+        \node[cand] (c3) at (10, -4) {};
+        \node[other] at (22, 9) {};
+        \node[other] at (20, -9) {};
+        \node[other] at (26, -2) {};
+        \draw[arr] (a) -- (c1);
+        \draw[arr] (a) -- (c2);
+        \draw[arr] (a) -- (c3);
+        \node[font=\tiny, text=talkgray, align=center] at (0, -17)
+          {$K{=}8$ nearest by centroid distance\\covers 99.3\% of true matches};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        >={Latex[length=1.8mm]},
+        flow/.style={->, shorten <=0.6mm, shorten >=0.6mm},
+        block/.style={draw=black!40, line width=0.4pt, rounded corners=2pt,
+                      minimum height=4.0mm, minimum width=26mm,
+                      align=center, font=\tiny, inner sep=1.5pt}]
+        \node[block, fill=red!10] (anchor) {anchor $z_i^t$};
+        \node[block, fill=red!10, right=4mm of anchor] (cand) {candidate $z_j^{t+1}$};
+        \node[block, fill=black!8, below=3mm of cand, xshift=-15mm] (concat) {concat $(2D)$};
+        \node[block, fill=blue!12, below=3mm of concat] (lin1) {Linear $(2D \to 128)$};
+        \node[block, fill=blue!12, below=3mm of lin1] (relu) {ReLU};
+        \node[block, fill=blue!12, below=3mm of relu] (lin2) {Linear $(128 \to 1)$};
+        \node[block, fill=orange!22, below=3mm of lin2] (dist) {$\mathrm{softmax}_K$};
+        \draw[flow] (anchor.south) -- (concat.north);
+        \draw[flow] (cand.south) -- (concat.north);
+        \draw[flow] (concat) -- (lin1);
+        \draw[flow] (lin1) -- (relu);
+        \draw[flow] (relu) -- (lin2);
+        \draw[flow] (lin2) -- (dist);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Merged probe table.
+% (a) Why: one table answers "what carries the signal" across both
+%     evaluation protocols.
+% (b) What: eight feature rows with frame-CV and LOCO top-1 plus the
+%     nearest-centroid geometry rule. Protocol on the previous frame; the
+%     full table with spreads is backup B6.
+% (c) Novel: coordinates-only candidate construction, so the feature
+%     cannot select its own shortlist; a large foundation model is not
+%     automatically better here.
+% (d) Interpretation: handcrafted geometry leads frame-CV; the frozen
+%     ScaledCNN leads LOCO; the margin over the nearest-centroid rule is
+%     only 0.015 (scorecard). Exposure caveat: the encoder pretraining saw
+%     every vanvliet condition, so its LOCO lead is in-domain pretraining
+%     plus a held-out probe head (stated on the encoder frame).
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Handcrafted leads frame-CV; ScaledCNN leads LOCO}
+  \begin{center}
+  \small
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{lrr}
+    \toprule
+    \multicolumn{3}{c}{$K{=}8$ candidates, 3 probe seeds, top-1 accuracy}\\
+    \midrule
+    Feature & Frame-CV & LOCO\\
+    \midrule
+    \textcolor{talkteal}{\textbf{ScaledCNN (DynaCLR recipe)}}\scite{hirata2025dynacl} & \textcolor{talkteal}{\textbf{0.8527}} & \textcolor{talkteal}{\textbf{0.8259}}\\
+    Regionprops 13D & 0.8694 & 0.8183\\
+    Hu 20D & 0.8679 & 0.8023\\
+    Regionprops 7D & 0.8422 & 0.7915\\
+    Position-only & 0.8127 & 0.7887\\
+    SAM2.1\scite{ravi2024sam2} & 0.7354 & 0.7256\\
+    DINOv2\scite{oquab2024dinov2} & 0.6782 & 0.6433\\
+    NT-Xent\scite{chen2020simple} & 0.5778 & 0.5634\\
+    \midrule
+    nearest-centroid ($K{=}1$) & 0.812 & 0.811\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% ScaledCNN training: how and why (SPEC 0072, owner critique 7; rev 10,
+% owner decision: slide 1 focuses on the single design contrast, slide 2
+% tells the collapse-to-fix story as one causal chain instead of four
+% parallel fact cards. Sources: papers/dyna_clr.txt sec 3.2 (classical /
+% cell-aware / time-aware sampling; adjacent-frame pairs typical),
+% labbook 2026-10-08 (E6 collapse, E9 loss/temperature insufficient, E11
+% BatchNorm fix, E15 encoder-unseen DeepCell probe F1 0.58 -> 0.92),
+% labbook 2026-07-19 (fine-tuning forgets; frozen delivery), report
+% sec:ssl.
+% (a) Why: an expert talk must carry the design decision and the causal
+%     path, not a card catalogue.
+% (b) What: slide 1, the rejected sampling designs (DynaCLR classical /
+%     cell-aware and AsCent patch invariance — named as viable
+%     alternatives, rejected on fit: no frame step) against the picked
+%     time-aware design; one short takeaway line (alternatives are
+%     viable per DynaCLR tables 4-5, classical ~=- time-aware on F1 —
+%     the pretext matches the deployed comparator, not a failure claim).
+%     slide 2, two panels (owner: no flow diagram — the items are not a
+%     causal chain; no edge-probe F1 of experiments not introduced in the
+%     talk). Left, the failed July NT-Xent attempt as a qualitative note
+%     (owner: no measured numbers on the slide): the strategy is DynaCLR's
+%     classical sampling (cite), the arch is the ScaledCNN without
+%     BatchNorm, and our port deviated via coord-level augmentation
+%     (DynaCLR: image-level, audit D5), no projection head, tau=0.05,
+%     per-frame negatives (audit D1-D3); the BN-less stack later collapsed
+%     under the DynaCLR objective (E6) — collapse details, checkpoint
+%     args, and the held-out DeepCell-test edge probe stay Q&A material
+%     (qa/s23_heldout_check.md).
+%     Right, the picked encoder as a simple diagram from the code
+%     (trackastra/trackastra/model/cnn_encoder.py ScaledCNN, benchmark_ssl
+%     ScaledCNN(batch_norm=True) vendored in
+%     Trackastra-et-Ultra/trackastra_pretrained_feats/dynaclr_features.py):
+%     64x64 patch, four Conv3x3->BN->ReLU->Pool blocks (32-64-128-256),
+%     FC 4096->256, 128-d embedding; small decisions as keywords
+%     (time-aware pairs t->t+1, tau=0.3, 1.47M params, 100K iters,
+%     frozen). Collapse details and the held-out DeepCell-test edge probe
+%     stay Q&A material (qa/s23_heldout_check.md).
+% (c) Novel: a from-scratch target-domain encoder trained with a
+%     tracking-derived contrastive recipe.
+% (d) Interpretation: the closing line carries the exposure caveat behind
+%     the probe's LOCO lead; DeepCell test is the clean held-out evidence.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Pretext design: why $t \to t{+}1$}
+  \centering
+  \begin{tikzpicture}[
+    x=1mm, y=1mm,
+    cardbox/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
+      minimum width=66mm, minimum height=32mm},
+    pickedbox/.style={cardbox, draw=talkteal!70},
+    headline/.style={font=\small, text=black, align=center},
+    subline/.style={font=\tiny, text=talkgray, align=center, text width=58mm,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    tagrej/.style={font=\tiny, text=talkgray},
+    tagpick/.style={font=\tiny, text=talkteal},
+    mini/.style={draw=talkteal!60, fill=talkteal!6, rounded corners=0.8mm},
+    icondot/.style={circle, draw=talkteal!70, fill=talkteal!30, inner sep=1.5pt},
+    icontext/.style={font=\tiny, text=talkgray, align=center},
+    tarr/.style={-{Latex[length=1.6mm]}, thick, draw=talkteal!70},
+  ]
+    % --- left card: the rejected space
+    \node[cardbox] (c1) at (-35, 0) {};
+    \node[tagrej] at ($(c1.north east)+(-13,-2.5)$) {viable, rejected};
+    \node[mini, minimum width=7mm, minimum height=7mm, rotate=6] at ($(c1.center)+(-16, 8)$) {};
+    \node[mini, draw=talkteal!60, fill=none, minimum width=7mm, minimum height=7mm, rotate=-5] at ($(c1.center)+(-14, 8.5)$) {};
+    \node[icontext] at ($(c1.center)+(-4, 8)$) {same crop};
+    \node[mini, minimum width=16mm, minimum height=6mm] at ($(c1.center)+(12, 8)$) {};
+    \node[icondot] at ($(c1.center)+(9, 8)$) {};
+    \node[icondot] at ($(c1.center)+(15, 8)$) {};
+    \node[icontext] at ($(c1.center)+(12, 3.5)$) {same frame};
+    \node[headline] at ($(c1.center)+(0, -2)$) {No time signal};
+    \node[subline] at ($(c1.center)+(0, -9)$) {DynaCLR classical / cell-aware\scite{hirata2025dynacl}, AsCent patch invariance\scite{han2025ascent} — invariance signal, no frame step};
+    % --- right card: the picked design
+    \node[pickedbox] (c2) at (35, 0) {};
+    \node[tagpick] at ($(c2.north east)+(-8,-2.5)$) {picked};
+    \node[mini, minimum width=9mm, minimum height=8mm] (m1) at ($(c2.center)+(-10, 8)$) {};
+    \node[icondot] at (m1.center) {};
+    \node[font=\tiny, text=talkgray] at ($(m1.west)+(-2.5,0)$) {$t$};
+    \node[mini, minimum width=9mm, minimum height=8mm] (m2) at ($(c2.center)+(10, 8)$) {};
+    \node[icondot] at (m2.center) {};
+    \node[font=\tiny, text=talkgray] at ($(m2.east)+(3,0)$) {$t{+}1$};
+    \draw[tarr, dashed] (m1) -- (m2);
+    \node[headline] at ($(c2.center)+(0, -2)$) {Time-aware: same cell, $t \to t{+}1$};
+    \node[subline] at ($(c2.center)+(0, -9)$) {pretext = tracking at $\Delta t{=}1$; pairs from tracking masks, no annotations};
+  \end{tikzpicture}
+  \par\vspace{2mm}
+  {\scriptsize\textcolor{talkgray}{Alternatives are viable — but only the time-aware pretext trains the head's task: which $t{+}1$ cell is the same?}\par}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Slide: from collapse to a working encoder (SPEC 0072 rev 13, owner
+% decision: small precise fact-plus-insight bullets, no display chart).
+% Sources: labbook 2026-10-08 (E6 collapse, E10 isolation, E11 BatchNorm
+% fix, E15 encoder-unseen DeepCell probe: ours F1 0.9212, zero-shot
+% DINOv2 0.8620, pre-fix canonical 0.5814), report sec:ssl.
+% (a) Why: the slide must communicate cause, consequence, and delivery,
+%     each as one precise fact with its insight.
+% (b) What: three bullets: the collapse cause (architecture, not
+%     objective), the held-out transfer of the fix (F1 0.58 -> 0.92,
+%     zero-shot DINOv2 0.86), the frozen delivery with exposure.
+% (c) Novel: a from-scratch target-domain encoder trained with a
+%     tracking-derived contrastive recipe.
+% (d) Interpretation: DeepCell test is the clean held-out evidence; the
+%     exposure bullet carries the probe's LOCO caveat.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{Encoder training: attempt vs picked design}
+  \centering
+  \begin{tikzpicture}[
+    x=1mm, y=1mm,
+    cardbox/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
+      minimum width=66mm, minimum height=58mm},
+    pickedbox/.style={cardbox, draw=talkteal!70},
+    headline/.style={font=\small, text=black, align=center},
+    failline/.style={font=\scriptsize, text=black, align=center},
+    note/.style={font=\tiny, text=talkgray, align=center,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    tagrej/.style={font=\tiny, text=talkgray},
+    tagpick/.style={font=\tiny, text=talkteal},
+    mini/.style={draw=talkteal!60, fill=talkteal!6, rounded corners=0.8mm,
+      font=\tiny, text=black, align=center, inner sep=1.5pt},
+    block/.style={mini, minimum width=42mm},
+    chip/.style={mini, minimum width=24mm},
+    arr/.style={-{Latex[length=1.6mm]}, thin, draw=talkgray},
+  ]
+    % --- left card: the failed July attempt
+    \node[cardbox] (c1) at (-35, 0) {};
+    \node[tagrej] at ($(c1.north east)+(-9,-2.5)$) {failed};
+    \node[headline] at ($(c1.center)+(0, 18)$) {NT-Xent\scite{chen2020simple} (July)};
+    \node[failline] at ($(c1.center)+(0, 10)$) {strategy: DynaCLR classical sampling\scite{hirata2025dynacl}};
+    \node[failline] at ($(c1.center)+(0, 3.5)$) {arch: ScaledCNN, no BatchNorm};
+    \node[failline] at ($(c1.center)+(0, -3)$) {port: coord-level aug. $\cdot$ no proj.\ head};
+    \node[failline] at ($(c1.center)+(0, -9.5)$) {$\tau{=}0.05$ $\cdot$ per-frame negatives};
+    \node[note] at ($(c1.center)+(0, -18.5)$) {BN-less stack collapsed under the DynaCLR objective};
+    % --- right card: the picked encoder (diagram from code)
+    \node[pickedbox] (c2) at (35, 0) {};
+    \node[tagpick] at ($(c2.north east)+(-11,-2.5)$) {picked};
+    \node[headline] at ($(c2.center)+(0, 18)$) {ScaledCNN + BatchNorm};
+    \node[chip] (pin) at ($(c2.center)+(0, 11)$) {64$\times$64 patch};
+    \draw[arr] (pin.south) -- ++(0, -2);
+    \node[block] (conv) at ($(c2.center)+(0, 2.5)$)
+      {Conv 3$\times$3 $\to$ BN $\to$ ReLU $\to$ Pool ${\times}4$\\[0.4mm]32 $\to$ 64 $\to$ 128 $\to$ 256};
+    \draw[arr] (conv.south) -- ++(0, -2);
+    \node[block] (fc) at ($(c2.center)+(0, -5.5)$) {FC 4096 $\to$ 256};
+    \draw[arr] (fc.south) -- ++(0, -2);
+    \node[chip] (out) at ($(c2.center)+(0, -11.5)$) {128-d embedding};
+    \node[note] at ($(c2.center)+(0, -18.5)$) {time-aware pairs $t \to t{+}1$, $\tau{=}0.3$\\1.47M params, 100K iters, frozen};
+  \end{tikzpicture}
+\end{frame}
+

@@ -1,0 +1,87 @@
+% ======================================================================
+% 30-ssl.tex -- Part II closing section: augmented-pair pretraining.
+%
+% SPEC 0072 (owner critique 8): this section is deliberately the LAST
+% main-content section before the synthesis scorecard, loaded after
+% 40-injection.tex in main.tex (the file number no longer matches the
+% load order; the order lives in main.tex). Brief: the association-head
+% pretext (redrawn as a diagram by SPEC 0069 T17), why the tested
+% objective collapsed, why the family is not rejected, and the promoted
+% per-anchor fix (SPEC 0069 T8). The injection result precedes it in
+% 40-injection.tex; the feature ablation is in 20-probe.tex.
+% Owner rev 2 (2026-11-16): pretext idea and pilot outcome merged into
+% ONE frame (owner: two slides for a deprioritized branch, and the
+% three-beat strip read as an unjustified flow chart). The derivation
+% (stationary-point argument, chance-escape rerun evidence, per-anchor
+% validation, reordering test) moved to qa/s27_pretext_collapse.md.
+% ======================================================================
+
+% ----------------------------------------------------------------------
+% The pretext and its outcome, merged into one frame (owner rev 2).
+% (a) Why: the pretext is a deprioritized branch — one slide carries the
+%     idea AND the honest outcome; the derivation is Q&A material.
+% (b) What: top, the warp diagram (single frame, warp T, synthetic next
+%     frame, supervision by construction i -> T(i), no tracking
+%     annotations); bottom, the three-slot outcome strip — collapsed
+%     (all arms 0.500, pre-registered rule not met) -> cause (stationary
+%     all-negative optimum under BCE with ~1/N positives) -> fix
+%     (per-anchor cross-entropy, learns on both pools within 100 steps).
+% (c) Novel: the family is not rejected; the tested BCE objective is, and
+%     the corrected objective already learns.
+% (d) Interpretation: deprioritized, not disproven; full-scale run open.
+% ----------------------------------------------------------------------
+\begin{frame}[c,label=sslpretrain]
+  \talktitle{Can augmented pairs pretrain the association head?}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw=talkblue, fill=talkblue!6, rounded corners=2pt,
+      align=center, inner sep=4pt, font=\small, minimum height=11mm,
+      text width=38mm},
+    arr/.style={-{Latex[length=2.5mm]}, thick, draw=talkgray}
+  ]
+    \node[box] (frame) {single frame\\segmented cells $s_1, \dots, s_N$};
+    \node[box, right=34mm of frame] (warped) {synthetic next frame\\$T(s_1), \dots, T(s_N)$};
+    \draw[arr] (frame) -- node[above=1mm, font=\small] {random warp $T$} (warped);
+    \node[below=5mm of $(frame.south)!0.5!(warped.south)$, font=\small, align=center]
+      (label) {\textcolor{talkteal}{\textbf{supervision by construction: }} $i \mapsto T(i)$ — no tracking annotations\scite{wang2019learning,jabri2020spacetime}};
+  \end{tikzpicture}
+  \par\vspace{4mm}
+
+  \begin{tikzpicture}[
+    x=1mm, y=1mm,
+    card/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
+      text width=39mm, align=center, inner sep=2mm, minimum height=17mm,
+      font=\small, text=talkgray},
+    fixcard/.style={card, draw=talkteal!60, fill=talkteal!6},
+    arr/.style={-{Latex[length=2.5mm]}, thick, draw=talkgray}
+  ]
+    \node[card] at (-48.5,0) {%
+      \textbf{Collapsed: all arms 0.500}\par
+      \vspace{0.5mm}
+      {\scriptsize pre-registered rule not met}%
+    };
+    \node[card] at (0,0) {%
+      \textbf{Cause: all-negative optimum}\par
+      \vspace{0.5mm}
+      {\scriptsize stationary under BCE (${\sim}1/N$ positives)}%
+    };
+    \node[fixcard] at (48.5,0) {%
+      \textcolor{tudblue}{\textbf{Fix: per-anchor cross-entropy}}\par
+      \vspace{0.5mm}
+      {\scriptsize learns on both pools $\le$100 steps}%
+    };
+    \draw[arr] (-26,0) -- (-22.5,0);
+    \draw[arr] (22.5,0) -- (26,0);
+  \end{tikzpicture}
+  \par\vspace{3mm}
+
+  {\small\color{talkgray} The objective fails, not the family; labels largely solvable from coordinates alone; no full-scale run — deprioritized, not disproven.\par}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% The encoder that enters the ablation: former frame 27 removed (SPEC 0069
+% T9). Its content (ScaledCNN, 1.47M parameters versus SAM2.1's 80.8M,
+% 128-D embedding, DynaCLR NT-Xent recipe on tracking-derived pairs, frozen)
+% is a one-line strip on the injection frame in 40-injection.tex; the
+% pipeline diagram stays in the pre-rework fork and the report (sec:ssl).
+% ----------------------------------------------------------------------

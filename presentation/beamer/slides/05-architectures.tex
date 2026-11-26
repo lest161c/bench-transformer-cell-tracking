@@ -1,0 +1,324 @@
+% ======================================================================
+% 05-architectures.tex -- SPEC 0072, architecture introductions.
+%
+% Owner critique 1 (rework_pres_13_11.md): introduce the attention
+% architectures and their complexity. Owner decision: four slides, new
+% architectures only; the RelativePositionalAttention baseline is carried
+% by the Part I divider subtitle and the CachedDistAttention strip.
+%
+% Owner rev 5 (2026-11-13): uniform slide skeleton on all four frames, in
+% the owner's order DenseFlash, CachedDistAttention, SparseMask,
+% SparseGather. Every frame: parallel takeaway title; the TikZ visual in
+% the same top band; the SAME four-card spec strip at the same position
+% (COMPUTE, KERNEL, CUTOFF, VS BASELINE), so the four slides read as one
+% comparable grid. The FlexAttention note stays on the SparseMask frame as
+% the memory-sparse masked alternative.
+%
+% Owner rev 6 (2026-11-16): SparseMask frame — the "scatter write"
+% annotation cites the PyTorch Tensor.scatter_ docs
+% (\scite{pytorch2026scatter}), and the baseline note no longer claims
+% "decay-weighted" (owner decision). Rationale: the baseline's distance
+% decay (v1 exp(-5 d / d_max), configs/vanvliet_baseline.yaml) is not
+% load-bearing — SparseMask matches it without any decay (report K-sweep)
+% — and the v0/v1 choice is not ablated upstream (thesis table 3.7 covers
+% normalization, dropout, disambiguation only; v0 is a code-signature
+% default in trackastra model_parts.py, unused by trained configs).
+%
+% Implementation note: the card labels are TikZ label=above markers and
+% the card bodies carry at most one line break; a card body with two
+% line breaks corrupts the beamer frame's path state at \\end{frame}
+% (pgf tikzscope@linewidth error, bisected in mini_test8B/8C). Keep the
+% one-break-per-card rule when editing the strips.
+%
+% Owner chat 2026-11-19 (SPEC 0073): the math panels on the SparseMask,
+% SparseGather, and DenseFlash frames looked unsymmetric -- the align*
+% blocks right-aligned the LHS column (ragged statement starts) and let
+% the annotation gaps vary per row. All three panels are now two-column
+% tabulars: statements flush-left, annotations at one fixed edge (the
+% widest statement + 2mm). The per-row = alignment is deliberately
+% dropped for the uniform block look.
+%
+% Shared styles below (\tikzset) define the strip cards; the strip's
+% positions and card widths are identical on all four frames. Complexity
+% values come from report-shorten/methodology.tex (tab:complexity).
+% ======================================================================
+
+% ----------------------------------------------------------------------
+% Part I divider (the architecture introductions belong to Part I).
+% Owner chat 2026-11-19 (SPEC 0073): the subtitle names the section's
+% closing arc "performance analysis" instead of "four comparisons".
+% ----------------------------------------------------------------------
+\talksectiondividerlabeled{partI}{Part I: Sparse attention at scale}{Four architectures, the cutoff question, performance analysis.}
+
+% ----------------------------------------------------------------------
+% Shared strip card style: the four-card spec strip is identical on every
+% architecture frame (positions, widths, fonts). Labels tiny gray above
+% the card, values scriptsize dark in the card. Card widths: 29 / 26 /
+% 22 / 51 mm, 3 mm gaps, 137 mm total.
+% ----------------------------------------------------------------------
+\tikzset{
+  archcard/.style={draw=talkgray!40, fill=talklight, rounded corners=1.2mm,
+    align=center, inner sep=1.6mm, font=\scriptsize, text=black,
+    minimum height=10mm,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  archlabel/.style={font=\tiny, text=talkgray},
+}
+
+% ----------------------------------------------------------------------
+% \archtable{<1..4>} -- the shared long comparison table shown on every
+% architecture slide; the row of the currently presented architecture is
+% highlighted teal, the others stay gray. Columns: cost (compute . memory),
+% kernel path, cutoff, and the key change against the baseline. Values
+% from report tab:complexity and sec:sparse_attn.
+% ----------------------------------------------------------------------
+\newcommand{\archspec}[4]{%
+  \par\vspace{2.5mm}%
+  {\scriptsize
+  \renewcommand{\arraystretch}{1.3}%
+  \setlength{\tabcolsep}{2.5pt}%
+  \noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccl@{}}
+    \toprule
+    {\textcolor{talkgray}{\textbf{Cost}}} &
+    {\textcolor{talkgray}{\textbf{Kernel}}} &
+    {\textcolor{talkgray}{\textbf{Cutoff}}} &
+    {\textcolor{talkgray}{\textbf{Key change}}}\\
+    \midrule
+    #1 & #2 & #3 & #4\\
+    \bottomrule
+  \end{tabular*}\par}%
+}
+
+% ----------------------------------------------------------------------
+% Frame: CachedDistAttention (order 2 of 4; rev 7, owner decision: keep
+% it to 1-2 key facts: it is basically RelativePositionalAttention, and
+% the savings come from caching the distances alone, shown as the
+% measured off/on forward-time ratios from report fig
+% 16_dist_cache_effect: 1.76/1.73/1.72/1.26x at N=256/512/1024/2048,
+% single-layer forward; the epoch-level effect is bounded to
+% ~1.02-1.04x, sec:eval_amdahl).
+% Owner chat 2026-11-19 (SPEC 0073): asked to verify the bars are from
+% the RelPos (dense) series, not a KNN series. VERIFIED: the values are
+% the dense_masked K=0 series of fig 16_dist_cache_effect
+% (curated/generate_report.py::panel_dist_cache_effect) = CachedDistAttention
+% with the distance build off/on; cache-off reproduces the
+% RelativePositionalAttention per-layer rebuild. The KNN series of the
+% same figure (mask_knn K=16, 2.22-2.60x) is not used on this slide.
+% The on-slide caption now names that identity explicitly.
+% (a) Why: defined as the Trackastra baseline minus the redundant
+%     per-layer distance work.
+% (b) What: one identity line (identical semantics, one build shared
+%     across L layers) plus the measured speedup bars across the
+%     small-N grid.
+% (c) Novel: proposed in this project (introduction contribution ii).
+% (d) Interpretation: the cache pays most where vanvliet training lives
+%     (small N); end-to-end it is bounded to a few per cent per epoch.
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{CachedDistAttention: build the distances once}
+  \centering
+  \vspace{6mm}
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{3mm}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\small identical semantics to the baseline}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\small one $N{\times}N$ distance build per forward, shared across all $L$ layers}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        x=1mm, y=1mm,
+        bar/.style={draw=talkteal!70, fill=talkteal!30},
+      ]
+        \draw[talkgray!40, dashed] (14, 0) -- (62, 0);
+        \node[font=\tiny, text=talkgray] at (11, 1.8) {1.0};
+        \foreach \x/\h/\v/\n in {22/17.9/1.76/256, 34/17.6/1.73/512, 46/17.5/1.72/1024, 58/12.8/1.26/2048} {
+          \node[bar, minimum width=8mm, minimum height=\h mm, anchor=south] at (\x, 0) {};
+          \node[font=\tiny, text=black] at (\x, \h+1.6) {\v$\times$};
+          \node[font=\tiny, text=talkgray] at (\x, -2.5) {\n};
+        }
+        \node[font=\tiny, text=talkgray] at (38, -6) {sequence length $N$};
+        \node[font=\tiny, text=talkgray, align=center] at (38, -10)
+          {dense masked forward, cache off / on; per-layer ratios;\\
+           cache off = RelativePositionalAttention-style rebuild};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \par\vspace{5mm}
+
+  \archspec{$\mathcal{O}(N^2 d)\cdot\mathcal{O}(N^2)$}{masked cuDNN}{kept}{distances once, not per layer}
+\end{frame}
+
+% Frame: SparseMask (order 3 of 4; rev 3, owner directive: present the
+% mathematical details of how it works next to the scatter visual).
+% (a) Why: keeps the cutoff's accuracy benefit without the per-token
+%     gather copies, at one SDPA call on the native tensor shape.
+% (b) What: left, the scatter-built Boolean mask (K entries per row);
+%     right, the math: the K-nearest-key set from the cutoff graph, the
+%     piecewise mask, and the single masked SDPA call on native shape.
+%     Honest cost note: the mask is dense, so memory stays O(N^2)
+%     (report sec:sparse_attn, item 4; tab:complexity).
+% (c) Novel: scatter-built mask instead of gather.
+% (d) Interpretation: a time optimization and a gather-overhead fix, not
+%     a memory fix; the memory-sparse masked alternative is FlexAttention
+%     (note line under the strip).
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{SparseMask: scatter-built mask, one masked SDPA call}
+  \centering
+  \vspace{0.5mm}
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        x=1mm, y=1mm,
+        cell/.style={rectangle, draw=talkgray!30, fill=talklight, inner sep=0pt,
+          minimum width=4.2mm, minimum height=4.2mm},
+        knncell/.style={cell, fill=talkteal!30, draw=talkteal!60},
+      ]
+        \foreach \r/\ka/\kb in {0/1/3, 1/2/4, 2/0/3, 3/1/4, 4/2/3} {
+          \foreach \c in {0,...,5} {
+            \node[cell] at (-11.5 + \c*4.6, 8 - \r*4.6) {};
+          }
+          \node[knncell] at (-11.5 + \ka*4.6, 8 - \r*4.6) {};
+          \node[knncell] at (-11.5 + \kb*4.6, 8 - \r*4.6) {};
+        }
+        \node[font=\tiny, text=talkgray, align=center] at (0, -18)
+          {Boolean $N{\times}N$ mask, $K$ entries per row (scatter)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      {\footnotesize
+      \renewcommand{\arraystretch}{1.15}%
+      \begin{tabular}{@{}l@{\hspace{2mm}}l@{}}
+        $\mathcal{N}(i) = \text{KNN}_K(p_i)$ & (cutoff graph)\\
+        $M_{ij} = 0 \text{ for } j \in \mathcal{N}(i),\; -\infty \text{ else}$ & (scatter write\scite{pytorch2026scatter})\\
+        $\text{out} = \text{SDPA}\bigl(Q, K, V;\, M\bigr)$ & (one call, native shape)\\
+      \end{tabular}}
+      \vspace{1mm}
+    \end{column}
+  \end{columns}
+  \par\vspace{4mm}
+
+  \archspec{$\mathcal{O}(N^2 d)\cdot\mathcal{O}(N^2)$}{masked cuDNN}{kept, $K$ nearest}{mask from $K$/query, not $N^2$}
+  \par\vspace{1mm}
+
+\end{frame}
+
+% Frame: SparseGather (order 4 of 4; rev 3, owner directive: mathematical
+% details like the other architecture frames).
+% (a) Why: the proposal's gather path; the only architecture whose
+%     compute and memory are linear in the neighbour budget.
+% (b) What: left, the gather motif (each query reads only its K nearest
+%     keys/values); right, the math: the K-nearest-key set from the
+%     cutoff graph, per-query SDPA over the gathered K/V, B x N
+%     independent 1 x K subproblems (report sec:sparse_attn, item 3).
+% (c) Novel: KNN-gathered flash SDPA for cell tracking.
+% (d) Interpretation: the cutoff graph becomes the computation; the
+%     accuracy question becomes the neighbour budget (K-sweep, frame 13).
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{SparseGather: attention on $K$ gathered neighbours}
+  \centering
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        x=1mm, y=1mm,
+        keyc/.style={rectangle, draw=talkgray!40, fill=talklight, rounded corners=0.6mm,
+          minimum width=4.5mm, minimum height=3.5mm, inner sep=0pt},
+        hotkey/.style={keyc, fill=talkteal!30, draw=talkteal!60},
+        block/.style={draw=talkteal!60, fill=talkteal!6, rounded corners=1mm,
+          minimum width=20mm, minimum height=5mm, font=\tiny, text=black, align=center},
+        chipc/.style={draw=talkgray!40, fill=talklight, rounded corners=1mm,
+          minimum width=14mm, minimum height=4.5mm, font=\tiny, text=black, align=center},
+        arr/.style={-{Latex[length=1.6mm]}, thin, draw=talkgray},
+        tarr/.style={-{Latex[length=1.6mm]}, thick, draw=talkteal!70},
+      ]
+        \node[font=\tiny, text=talkgray] at (-6, 13.5) {frame $t{+}1$ keys};
+        \node[keyc] (k1) at (-19, 9) {};
+        \node[hotkey] (k2) at (-14, 9) {};
+        \node[keyc] (k3) at (-9, 9) {};
+        \node[hotkey] (k4) at (-4, 9) {};
+        \node[keyc] (k5) at (1, 9) {};
+        \node[keyc] (k6) at (6, 9) {};
+        \node[block] (g) at (-6, 0) {gathered $K/V$, compact};
+        \draw[tarr] (k2.south) to[out=-70, in=155] (g.north west);
+        \draw[tarr] (k4.south) to[out=-70, in=25] (g.north east);
+        \node[chipc] (s) at (-6, -8) {SDPA on $1{\times}K$};
+        \draw[arr] (g.south) -- (s.north);
+        \node[font=\tiny, text=talkgray, align=center] at (-6, -14)
+          {the selected $K/V$ are copied out:\\SDPA never touches $N{\times}N$ scores};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      {\footnotesize
+      \renewcommand{\arraystretch}{1.15}%
+      \begin{tabular}{@{}l@{\hspace{2mm}}l@{}}
+        $\mathcal{N}(i) = \text{KNN}_K(p_i)$ & (cutoff graph)\\
+        $\text{out}_i = \text{SDPA}\bigl(q_i,\, K_{\mathcal{N}(i)},\, V_{\mathcal{N}(i)}\bigr)$ & (gathered $K/V$)\\
+        $B \cdot N$ independent $1{\times}K$ problems & (no $N{\times}N$ scores)\\
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+  \par\vspace{4mm}
+
+  \archspec{$\mathcal{O}(Nkd)\cdot\mathcal{O}(Nk)$}{flash, gathered $K/V$}{kept, $K$ nearest}{only $K$ gathered $K/V$}
+\end{frame}
+
+% Frame: DenseFlash (order 1 of 4; rev 3, owner directive: mathematical
+% details like the SparseMask frame, not a trivial SDPA box diagram).
+% (a) Why: the structural bound; removing the mask is the strongest
+%     intervention and the cutoff ablation is defined against it.
+% (b) What: left, the full attention pattern (every query attends to all
+%     N keys; the counterpart of SparseMask's K-per-row grid); right, the
+%     math: no mask and no decay bias, full N x N scores, flash online
+%     softmax tiling so scores never reach HBM (report sec:sparse_attn
+%     item 2, sec:flashattention).
+% (c) Novel: unmasked flash route for the masked Trackastra baseline.
+% (d) Interpretation: structurally fastest and O(N) memory, but the
+%     spatial restriction is gone; its accuracy cost is measured by the
+%     cutoff ablation (frame 11).
+% ----------------------------------------------------------------------
+\begin{frame}[c]
+  \talktitle{DenseFlash: no mask, flash path, linear memory}
+  \centering
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        x=1mm, y=1mm,
+        cell/.style={rectangle, draw=talkgray!30, fill=talklight, inner sep=0pt,
+          minimum width=4.2mm, minimum height=4.2mm},
+        attcell/.style={cell, fill=talkteal!30, draw=talkteal!60},
+      ]
+        \foreach \r in {0,...,4} {
+          \foreach \c in {0,...,5} {
+            \node[attcell] at (-11.5 + \c*4.6, 8 - \r*4.6) {};
+          }
+        }
+        \node[font=\tiny, text=talkgray, align=center] at (0, -18)
+          {dense attention pattern: all $N$ keys\\per query, the cutoff pattern is gone};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      {\footnotesize
+      \renewcommand{\arraystretch}{1.15}%
+      \begin{tabular}{@{}l@{\hspace{2mm}}l@{}}
+        $M = 0$ & (no cutoff, no decay bias)\\
+        $\mathcal{A} = \text{softmax}\!\left(\tfrac{QK^T}{\sqrt{d}}\right)V$ & (full $N{\times}N$ scores)\\
+        online-softmax tiling & (scores never in HBM)\\
+      \end{tabular}}
+      \vspace{1mm}
+    \end{column}
+  \end{columns}
+  \par\vspace{4mm}
+
+  \archspec{$\mathcal{O}(N^2 d)\cdot\mathcal{O}(N)$}{unmasked flash}{dropped}{no mask, no decay bias}
+\end{frame}

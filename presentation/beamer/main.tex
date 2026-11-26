@@ -1,0 +1,56 @@
+% ======================================================================
+% main.tex -- expert deck (16:9 TUD).
+%
+% Build:          cd presentation/beamer && make
+%
+% SPEC 0067 narrative structure, surgically reworked by SPEC 0069 for the
+% 30-minute expert talk, and content-reworked by SPEC 0072 (owner
+% directive presentation/rework_pres_13_11.md): architecture
+% introductions (05-architectures.tex), probe-setup diagram, ScaledCNN
+% how-and-why frame, resolved training-step shares, per-N decision ladder,
+% and the Part II reorder -- augmented-pair pretraining (30-ssl.tex) is
+% deliberately the LAST main-content section before the synthesis
+% scorecard, so the load order below no longer matches the file numbers. Part I is attention at scale (architectures,
+% isolated kernels, full-model B=64, real sequences, training, regime
+% decision); Part II is what carries the association signal (probe setup
+% and table, frozen injection, augmented-pair pretraining); the synthesis
+% opens with the proposal-to-answer scorecard. Figures are reused
+% read-only from ../../report-shorten/figs/; no tutorial content. The TUD
+% theme, assets, and fonts are read-only. The pre-rework fork lives in
+% presentation/beamer-pre-0069/.
+% ======================================================================
+\documentclass[aspectratio=169]{beamer}
+\usetheme{TUD}
+
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+\graphicspath{{assets/}{../../report-shorten/figs/}}
+
+\title{Efficient sparse attention and learned features for transformer-based cell tracking}
+\author{Leonard Starke}
+% Recompile date (owner decision D2, SPEC 0069): every build stamps the
+% current date, so the title page never goes stale.
+\date{\today}
+
+\renewcommand\TudFooterText{Efficient sparse attention \& learned features for cell tracking \textbullet{} Leonard Starke}
+
+\begin{document}
+
+\input{slides/00-opening.tex}
+\input{slides/05-architectures.tex}
+\input{slides/10-sparse.tex}
+\input{slides/20-probe.tex}
+\input{slides/40-injection.tex}
+\input{slides/30-ssl.tex}
+\input{slides/40-synthesis.tex}
+\input{slides/50-close.tex}
+\input{slides/90-backup.tex}
+
+\end{document}

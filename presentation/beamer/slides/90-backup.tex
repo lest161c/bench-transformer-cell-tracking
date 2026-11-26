@@ -2,7 +2,9 @@
 % 90-backup.tex -- backup slides B1-B17 (untimed Q&A material).
 %
 % SPEC 0069 additions: B16 discarded candidates (from the main deck, T3)
-% and B17 inference component ratios (from the main deck, T4); B9's
+% and B17 distance-cache effect (T4 moved the component-ratio figure to
+% backup; T22 replaced it with the report appendix's dist-cache figure
+% because talk_component_ratio_b64 was a deck-only asset); B9's
 % SparseMask compute row corrected to O(N^2 d) per report tab:complexity
 % (T10). Every number and image here is copied from a report table/section
 % named in SPEC 0055 or the SPEC 0069 task list; no talk-only figure and
@@ -135,7 +137,7 @@
     \textbf{Feature} & \textbf{Frame-CV top-1} & \textbf{LOCO top-1} &
     \textbf{LOCO F1} \\
     \midrule
-    ScaledCNN (DynaCLR recipe) & $0.8527 \pm 0.0044$ & $0.8259 \pm 0.0054$ &
+    ScaledCNN (DynaCLR recipe)\scite{hirata2025dynacl} & $0.8527 \pm 0.0044$ & $0.8259 \pm 0.0054$ &
     $0.8279 \pm 0.0053$ \\
     Regionprops 13D & $0.8694 \pm 0.0008$ & $0.8183 \pm 0.0035$ &
     $0.8174 \pm 0.0024$ \\
@@ -145,11 +147,11 @@
     $0.7898 \pm 0.0024$ \\
     Position-only & $0.8127 \pm 0.0013$ & $0.7887 \pm 0.0040$ &
     $0.7743 \pm 0.0033$ \\
-    SAM2.1-Hiera-B+ (frozen) & $0.7354 \pm 0.0026$ & $0.7256 \pm 0.0044$ &
+    SAM2.1-Hiera-B+ (frozen)\scite{ravi2024sam2} & $0.7354 \pm 0.0026$ & $0.7256 \pm 0.0044$ &
     $0.7192 \pm 0.0036$ \\
-    DINOv2 (frozen) & $0.6782 \pm 0.0042$ & $0.6433 \pm 0.0043$ &
+    DINOv2 (frozen)\scite{oquab2024dinov2} & $0.6782 \pm 0.0042$ & $0.6433 \pm 0.0043$ &
     $0.6520 \pm 0.0031$ \\
-    CNN NT-Xent (frozen) & $0.5778 \pm 0.0037$ & $0.5634 \pm 0.0004$ &
+    CNN NT-Xent (frozen)\scite{chen2020simple} & $0.5778 \pm 0.0037$ & $0.5634 \pm 0.0004$ &
     $0.5604 \pm 0.0011$ \\
     \midrule
     Nearest-centroid ($K{=}1$) & 0.812 & 0.811 & n/a \\
@@ -175,12 +177,12 @@
     \textbf{Method} & \textbf{Bacteria AOGM} & \textbf{DeepCell AOGM} &
     \textbf{Exposure} \\
     \midrule
-    General-2D (Trackastra) & 49.58 & 23.04 & in-domain \\
-    WRFEAT-DO & $11.25 \pm 3.67$ & $19.31 \pm 0.55$ & in-domain \\
-    SAM2.1-Hiera-B+ & $7.00 \pm 2.14$ & $19.93 \pm 1.15$ & zero-shot \\
-    CoTracker3 & $20.81 \pm 5.41$ & $18.62 \pm 0.99$ & zero-shot \\
-    Original Trackastra (greedy) & 29.0 & 11.9 & in-domain; GT detections \\
-    ScaledCNN (DynaCLR recipe, ours) & $8.81 \pm 2.11$ & $19.35 \pm 0.76$ &
+    General-2D (Trackastra)\scite{gallusser2024trackastra} & 49.58 & 23.04 & in-domain \\
+    WRFEAT-DO\scite{achard2025thesis} & $11.25 \pm 3.67$ & $19.31 \pm 0.55$ & in-domain \\
+    SAM2.1-Hiera-B+\scite{ravi2024sam2} & $7.00 \pm 2.14$ & $19.93 \pm 1.15$ & zero-shot \\
+    CoTracker3\scite{karaev2025cotracker3} & $20.81 \pm 5.41$ & $18.62 \pm 0.99$ & zero-shot \\
+    Original Trackastra (greedy)\scite{gallusser2024trackastra} & 29.0 & 11.9 & in-domain; GT detections \\
+    ScaledCNN (DynaCLR recipe, ours)\scite{hirata2025dynacl} & $8.81 \pm 2.11$ & $19.35 \pm 0.76$ &
     Bacteria in-domain; DeepCell held out (91/27) \\
     \bottomrule
   \end{tabular}
@@ -223,8 +225,9 @@
       \bottomrule
     \end{tabular*}
   \end{minipage}
+  \vspace{2mm}
 
-
+  {\footnotesize ICP\scite{besl1992method}; warp-family solver: Umeyama\scite{umeyama1991least}; assignment: Hungarian\scite{kuhn1955hungarian}.}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -244,9 +247,6 @@
       \textbf{Epoch / step share} & \textbf{Value} \\
       \midrule
       Batch phase & 97.7\% \\
-      Dataloader & 0.5\% \\
-      Validation & 1.1\% \\
-      Residual overhead & $\sim$0.7\% \\
       Normalization chain & 38.7\% \\
       Attention & 10.05\% \\
       GPU kernels & $\sim$48\% \\
@@ -279,6 +279,53 @@
 
 
   \end{minipage}
+  \vspace{1mm}
+
+  {\footnotesize Step wall 194.5\,ms; $k{\approx}1.75$ = isolated DenseFlash vs.\ CachedDistAttention forward, $B{=}1$, $N{=}256$--$512$. Bar segments: chain 38.7\% incl.\ its 1.9\% kernels; attention 11.7\% family, 10.05\% module span (Amdahl basis); other kernels 34.7\% = elementwise 17.7, scatter/gather 5.8, reduction 4.9, GEMM 2.3, other 4.6, memcpy 1.3; host-side 15.0. Source: \texttt{trace\_aggregation.json}.}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% B9b -- training-mode benchmarks (SPEC 0073, owner chat 2026-11-19).
+% The main deck's speed/memory curves are inference-mode; the training
+% side is answered end-to-end on the training frame (attention 11.7% of
+% the step, measured swap effect 2.9%). This frame carries the
+% training-mode kernel measurements so the main-deck exclusion is a
+% documented decision, not an omission. Sources: report appendix
+% (consolidated backward benchmark, grad-mode ablation);
+% benchmark_attn/results/sparse_backward_results_v2.csv,
+% grad_mode_ablation.csv. SparseSoftmaxAttention is the report's sixth
+% measured configuration (softmax over only the K gathered neighbours).
+% (a) Why: "no training-speedup comparison shown" invites the question
+%     whether training-mode kernels were measured at all.
+% (b) What: consolidated backward benchmark at N=8192, K=16 (six
+%     configurations) + the grad-mode result.
+% (c) Novel: sparse backwards stay flash-class; the quadratic cost on
+%     this stack lives in the CachedDistAttention forward, not backward.
+% (d) Interpretation: the inference focus of the decision curves is
+%     justified by the end-to-end training bound; training-mode kernel
+%     data lives here as Q&A material.
+% ----------------------------------------------------------------------
+\begin{frame}
+  \talktitle{Training-mode benchmarks}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \setlength{\tabcolsep}{3mm}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Configuration} & \textbf{Forward ms} & \textbf{Backward ms} & \textbf{Total ms}\\
+    \midrule
+    CachedDistAttention & 5.82 & 1.68 & 7.50\\
+    DenseFlash & 0.36 & 0.94 & 1.30\\
+    SparseMask ($K{=}16$) & 1.25 & 1.69 & 2.94\\
+    SparseSoftmax ($K{=}16$) & 1.08 & 1.70 & 2.78\\
+    SparseGather ($K{=}16$) & 0.99 & 2.55 & 3.54\\
+    FlexAttention & 0.85 & 2.38 & 3.23\\
+    \bottomrule
+  \end{tabular}
+  \vspace{3mm}
+
+  {\footnotesize Backward at $N{=}8192$, $K{=}16$: sparse backwards stay flash-class (${\approx}1.8\times$ the DenseFlash backward) -- no $O(N^2)$ cost hides in training; the quadratic cost lives in the CachedDistAttention forward. Grad-forward matches inference within ${\sim}2\%$ on the SDPA paths; the exception is the gather path, whose autograd graph retains the gathered $K/V$ tensors: training-forward OOMs at $N{=}32768$ (25.5 GB at $N{=}16384$) where inference fits (50.9 GB).\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -323,7 +370,7 @@
   \end{minipage}
   \vspace{4mm}
 
-  {\footnotesize No matched no-feature trained arm exists. The zero row is an OOD probe, not evidence that features help. The cosine value predates the current aggregation correction and has no current stored artifact. Keep as Q\&A material only.}
+  {\footnotesize No matched no-feature arm; zero row is an OOD probe; cosine predates the aggregation correction.}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -454,7 +501,7 @@
     \toprule
     \textbf{Candidate} & \textbf{Outcome}\\
     \midrule
-    NSA & 11.7$\times$ slower than CachedDistAttention at $N{=}128$--$1024$; 1.15$\times$ at $N{=}8192$; rejected\\
+    NSA\scite{yuan2025native} & 11.7$\times$ slower than CachedDistAttention at $N{=}128$--$1024$; 1.15$\times$ at $N{=}8192$; rejected\\
     MiniMax & 293 ms and 44 GB at $N{=}8192$; off the frontier at every $N$; reference only\\
     Token reordering & 0.992--1.023$\times$ on real centroids ($L{=}12$, local A500); block-mask density drops tenfold, time unchanged; not adopted\\
     Neighborhood attention & prior work, not benchmarked; the $k$-NN variants already cover the same locality prior\\
@@ -466,17 +513,22 @@
 \end{frame}
 
 % ----------------------------------------------------------------------
-% B17 -- inference component ratios (moved from the main deck, SPEC 0069
-% T4). Total time ratio versus RelativePositionalAttention per component
-% and N; source: sec:eval_inference and assets/talk_component_ratio_b64.
+% B17 -- distance-cache effect (SPEC 0069 T22, owner directive). The
+% former inference component-ratio figure (talk_component_ratio_b64) was
+% a deck-only asset that never appeared in the report and was removed;
+% this frame now carries the report appendix's dist-cache figure
+% (report-shorten/appendix.tex, fig near line 124; source values
+% sec:eval_speed dist_cache paragraph).
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Inference: component ratios at $B{=}64$}
+  \talktitle{Distance-cache effect (appendix)}
   \centering
-  \includegraphics[width=0.9\textwidth,height=0.6\textheight,keepaspectratio]{talk_component_ratio_b64.pdf}\par
+  \includegraphics[width=0.85\textwidth,height=0.58\textheight,keepaspectratio]{16_dist_cache_effect.pdf}\par
   \vspace{2mm}
 
-  {\footnotesize Total time ratio versus RelativePositionalAttention ($B{=}64$, three repeats); dashed line marks the baseline ($1.0$). The dense baselines OOM at $N{=}8192$, so their ratios end at $N{=}4096$; SparseMask stays fastest at $N{=}8192$ ($1885$ vs.\ $2118.8$\,ms).\par}
+  {\footnotesize Single-layer forward-only operator ratios; epoch-level effect bounded to ${\approx}1.02$--$1.04\times$.\par}
+
+
 \end{frame}
 
 % ----------------------------------------------------------------------

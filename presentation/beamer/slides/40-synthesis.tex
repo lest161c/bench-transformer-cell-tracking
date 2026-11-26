@@ -1,6 +1,11 @@
 % ======================================================================
 % 40-synthesis.tex -- synthesis and close.
 %
+% SPEC 0072: unchanged in content; it now follows the reordered Part II
+% (probe, injection, augmented-pair pretraining), so the scorecard is the
+% first frame after the last main-content section. The scorecard's rows
+% map the proposal's questions, not the talk order.
+%
 % SPEC 0069 T11: the "What changed" frame is replaced by the
 % proposal-to-answer scorecard (owner decision D1); the scorecard's
 % measurement column absorbs the changed-belief rows. The next-steps list
@@ -109,15 +114,15 @@
     \textbf{Not licensed} & \textbf{Why}\\
     \midrule
     \textbf{No large-$N$ accuracy} &
-    Full-model grid is timing-only on synthetic data; checkpoint trained at $N{\approx}50$--$200$\\
+    timing-only synthetic grid; checkpoint trained at $N{\approx}50$--$200$\\
     \textbf{No state-of-the-art claim} &
-    Bacteria 8.81 vs SAM2.1 7.00; DeepCell 19.35 vs Original Trackastra 11.9 (greedy, GT detections)\\
+    Bacteria 8.81 vs SAM2.1 7.00; DeepCell 19.35 vs Trackastra 11.9 (GT det.)\\
     \textbf{No association-head pretraining} &
-    Delivered: frozen ScaledCNN encoder; warp pretext deprioritized\\
+    frozen ScaledCNN encoder picked; pretext deprioritized\\
     \textbf{No low-label gain} &
     All arms 0.500; rule not met\\
     \textbf{No significance test} &
-    Two seeds, 6-fold CV; fold--seed cells share data\\
+    two seeds; fold--seed cells share data\\
     \bottomrule
   \end{tabular}
 \end{frame}

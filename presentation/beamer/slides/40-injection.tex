@@ -1,0 +1,120 @@
+% ======================================================================
+% 40-injection.tex -- Part II, frozen feature injection.
+%
+% SPEC 0072 order: this frame now follows the probe table and the
+% ScaledCNN how-and-why frame in 20-probe.tex (owner critique 8 moved
+% augmented-pair pretraining behind it, into 30-ssl.tex). The encoder
+% spec (1.47M parameters, DynaCLR recipe, frozen) is introduced on its own
+% frame before this one, so the frame carries only the result.
+% Owner rev 2 (2026-11-16): a protocol-introduction frame
+% (label=injection-protocol) now precedes the result frame — the
+% mechanism (frozen backbone, projection head, token construction,
+% head-only training) is introduced before the comparison.
+%
+% SPEC 0069 T10 merged the protocol-diagram frame and the result frame
+% into one frame carrying the injection label (agenda hyperlink). SPEC
+% 0069 T15 removed the encoder, protocol, and comparator small-text
+% lines; the speaker carries them, the comparator also lives on the
+% not-licensed frame, the protocol in the report (sec:injection) and
+% backup B7.
+% ----------------------------------------------------------------------
+
+% ----------------------------------------------------------------------
+% Injection protocol introduction (owner request 2026-11-16: the result
+% frame alone was improper — the audience needs HOW the frozen encoder
+% features enter Trackastra before seeing the comparison). Protocol
+% source: Achard's thesis (projection head = Linear + LayerNorm on the
+% pre-trained features only; token = projected features ++ positionally
+% encoded (t, x, y) ++ layer-normalized shallow features; offline feature
+% augmentation = features recomputed on rotated/flipped/downscaled copies;
+% backbone frozen, association head trained on annotated pairs, BCE on
+% the elementwise sigmoid). Implementation: FeatureExtractor registry,
+% patch grid aggregated per cell (labbook E16).
+% (a) Why: the injection result is only interpretable once the mechanism
+%     is visible: what is frozen, what trains, what enters the token.
+% (b) What: two-column layout (owner rev 3, 2026-11-16) — left, the
+%     protocol facts (reference thesis, new modules, token construction,
+%     frozen-backbone training, offline feature augmentation); right, the
+%     embedding creation and the exact injection point (owner rev 4: no
+%     full-architecture diagram — the audience knows Trackastra): frame
+%     + masks -> frozen backbone -> per-cell embedding -> projection head
+%     (new) -> the token-construction concat (teal segment = injected
+%     projected features, next to positional encodings and LayerNorm'd
+%     shallow features) -> unchanged Transformer/association head.
+% (c) Novel: the reference protocol applied to the 1.47M from-scratch
+%     encoder versus large frozen foundation models.
+% (d) Interpretation: the frozen backbone turns the pretrained encoder
+%     into a drop-in feature source; everything Trackastra-side is
+%     unchanged and trained on annotated data.
+% ----------------------------------------------------------------------
+\begin{frame}[c,label=injection-protocol]
+  \talktitle{The injection protocol: frozen features into Trackastra}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{3.5mm}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\footnotesize \textbf{Reference:} Achard thesis\scite{achard2025thesis}}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\footnotesize \textbf{New:} FeatureExtractor API, proj.\ head}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\footnotesize \textbf{Token:} feats $\oplus$ pos.\ $(t,x,y)$ $\oplus$ shallow}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\footnotesize \textbf{Training:} backbone frozen; head on GT}
+        \item[\textcolor{talkteal}{\textbf{--}}]
+          {\footnotesize \textbf{Aug.:} offline, on warped copies}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        x=1mm, y=1mm,
+        stage/.style={draw=talkgray!40, fill=talklight, rounded corners=1.2mm,
+          minimum width=40mm, minimum height=8mm, align=center,
+          font=\tiny, text=black,
+          execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+        newm/.style={stage, draw=talkteal!70, fill=talkteal!8},
+        segm/.style={draw=talkgray!40, fill=talklight, rounded corners=1mm,
+          minimum height=10.4mm, align=center,
+          font=\tiny, text=black, inner sep=1pt},
+        segtl/.style={segm, draw=talkteal!70, fill=talkteal!15},
+        arr/.style={-{Latex[length=1.8mm]}, thin, draw=talkgray},
+      ]
+        \node[stage] (sc) at (0, 30) {ScaledCNN (frozen)};
+        \node[newm] (ph) at (0, 19.5) {proj.\ head (Linear)};
+        \node[newm] (ln) at (0, 10) {LayerNorm};
+        \node[segtl, minimum width=19mm] (s1) at (-19, -3) {proj. feat};
+        \node[segm, minimum width=19mm] (s2) at (0, -3) {pos.\ enc.\\(t,x,y)};
+        \node[segm, minimum width=18.5mm] (s3) at (18.75, -3) {shallow\\(area, inertia)};
+        \draw[talkgray!40, rounded corners=1.2mm]
+          ($(s1.north west)+(-1.2, 1.2)$) rectangle ($(s3.south east)+(1.2, -1.2)$);
+        \draw[arr] (sc.south) -- (ph.north);
+        \draw[arr] (ph.south) -- (ln.north);
+        \draw[arr] (ln.south) -- (0, 3.5);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------
+% Injection protocol and result, merged.
+% (a) Why: one frame carries what was integrated and what it yields.
+% (b) What: the trained-protocol comparison figure on Bacteria and
+%     DeepCell. SPEC 0069 T15 (owner directive): the encoder, protocol,
+%     and comparator small-text lines were removed; the speaker carries
+%     them, the comparator also lives on the not-licensed frame, the
+%     encoder spec on the ScaledCNN frame in 20-probe.tex, the protocol in
+%     the report (sec:injection) and backup B7.
+% (c) Novel: the reference protocol applied to the 1.47M from-scratch
+%     encoder versus large frozen foundation models.
+% (d) Interpretation: competitive, not state of the art; DeepCell parity
+%     is not a win; the remaining gap to Original Trackastra is detection.
+% ----------------------------------------------------------------------
+\begin{frame}[c,label=injection]
+  \talktitle{Competitive with SAM2.1, not state of the art}
+  \centering
+  \includegraphics[height=0.62\textheight,keepaspectratio]{18_feature_injection_comparison.pdf}
+  \vspace{2mm}
+
+  {\small\textcolor{talkgray}{Reference protocol\scite{achard2025thesis}; Bacteria\scite{vanvliet2018}; DeepCell\scite{schwartz2023}; Trackastra\scite{gallusser2024trackastra}; SAM2.1\scite{ravi2024sam2}; CoTracker3\scite{karaev2025cotracker3}.}\par}
+\end{frame}
