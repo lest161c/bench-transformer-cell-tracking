@@ -242,6 +242,65 @@ Caveats:
 
 ---
 
+### 2.9 `analysis/plot_mask_cost.py` — caller-side mask-cost figure
+
+Purpose: aggregate the cuDNN/FA2 decomposition CSV into a stable long-format
+summary and render the two-panel figure used by the report/deck: (a) mask
+build / bool->float path / masked kernel / unmasked kernel vs N; (b) stored
+float-bias memory vs kernel working set vs N. Stage C uses the v1 +
+cache-on arm (the report's headline configuration); stages B/D/E average
+their successful repeats.
+
+```bash
+python benchmark_attn/analysis/plot_mask_cost.py
+# reads  results/cudnn_vs_fa2_mask_decomposition.csv
+# writes results/mask_cost_summary.csv (+ .meta.json)
+# writes report-shorten/figs/mask_cost_scaling.{pdf,svg} (+ .meta.json)
+```
+
+The intermediate CSV is one row per `(series, N)` with `time_ms`, `mem_mb`,
+`n_repeats`, and the source CSV; the figure meta sidecar points at it. The
+figure is the evidence for "mask cost is build + store, not the kernel":
+4.41 ms build and 1032 MB stored float bias at N=8192, against a 0.66 ms
+masked / 0.31 ms unmasked kernel.
+
+### 2.10 `analysis/plot_real_sequence_pipeline.py` — real-sequence stage shares
+
+Purpose: plot the stage shares of the real vanvliet aggregate inference
+pipeline from `results/real_sequence_pipeline_v2_summary.csv`. The
+`--feature-label` option is for deck/report variants that name the
+feature-extraction stage (`fast-regionprops features` in the current deck);
+the default keeps the report label.
+
+```bash
+python benchmark_attn/analysis/plot_real_sequence_pipeline.py
+# reads  results/real_sequence_pipeline_v2_summary.csv
+# writes curated/figures/real_sequence_pipeline_stage_shares.{pdf,svg}
+```
+
+For the deck label variant:
+
+```bash
+python benchmark_attn/analysis/plot_real_sequence_pipeline.py \
+    --feature-label "fast-regionprops features" \
+    --out report-shorten/figs/real_sequence_pipeline_stage_shares_fastrp
+```
+
+### 2.11 `analysis/generate_amdahl_figure.py` — Amdahl bound
+
+Purpose: plot the Amdahl training-speedup bound. The default `report`
+variant writes `report-shorten/figs/15_amdahl_law.{pdf,svg}` (k = 1.78
+FlashAttention-2 illustration). The `sparse-mask` variant writes
+`report-shorten/figs/amdahl_sparsemask.{pdf,svg}` for the deck: deployable
+SparseMask `k=2.3` (B=64, N=512), `s=0.098`, predicted `1.06`, measured
+DenseFlash swap 2.9 % as a cross-check. The parameters are documented in
+the function docstring; no runtime data is needed.
+
+```bash
+python benchmark_attn/analysis/generate_amdahl_figure.py
+python benchmark_attn/analysis/generate_amdahl_figure.py --variant sparse-mask
+```
+
 ## 3. Cluster requirements
 
 ### 3.1 One-time setup (login node)
@@ -404,6 +463,9 @@ and output.
 | Sparse sweep visualization | `analysis/plot_sparse.py` | `results/benchmark_sparse.html` |
 | H100 full benchmark | `slurm/run_full_bench.slurm` | `results/full_bench_h100.csv` (cluster) |
 | cuDNN flash vs FA2 mask decomposition (SPEC 0045) | `slurm/run_cudnn_vs_fa2_mask.slurm` | `results/cudnn_vs_fa2_mask_decomposition.csv` (+ `_env.json`) |
+| Caller-side mask-cost figure | `analysis/plot_mask_cost.py` | `results/mask_cost_summary.csv`; `report-shorten/figs/mask_cost_scaling.{pdf,svg,meta.json}` |
+| Real-sequence stage shares | `analysis/plot_real_sequence_pipeline.py` | `curated/figures/real_sequence_pipeline_stage_shares.{pdf,svg}` (+ deck variant in `report-shorten/figs/`) |
+| Amdahl bound | `analysis/generate_amdahl_figure.py` | `report-shorten/figs/15_amdahl_law.{pdf,svg}`; `--variant sparse-mask` → `amdahl_sparsemask.{pdf,svg}` |
 | Backward pass at N=8192 | `../deprecated/benchmark_backward/benchmark_sparse_backward.py` | `../deprecated/benchmark_backward/sparse_backward_results_8192.csv` |
 | Full-model speed/mem (K × N) | `../benchmark_training/scripts/benchmarks/benchmark_speed_mem.py` | `results/speed_mem.csv` |
 | DINOv3 representation comparison | `exploratory/benchmark_dinov3_comparison_v2.py` | `results/dinov3_comparison.csv`, `results/dinov3_comparison_v2.csv` |

@@ -22,7 +22,7 @@
 \begin{frame}
   \talktitle{Full speed detail}
   \centering
-  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{01_speed_vs_n_h100_detail_spaced.pdf}
+  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{01_speed_vs_n_h100_detail.pdf}
 
 
 \end{frame}
@@ -229,7 +229,7 @@
 \begin{frame}
   \talktitle{Amdahl: the training gain is a few percent at most}
   \centering
-  \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{talk_amdahl_sparsemask.pdf}
+  \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{amdahl_sparsemask.pdf}
   \vspace{2mm}
 
   {\footnotesize\textcolor{talkgray}{$s$ = attention share ($0.098$); SparseMask $k\approx2.3$ ($B{=}64$, $N{=}512$) gives $S_{\mathrm{e2e}}\approx1.06$. Measured DenseFlash swap $2.9\%$, within the ${\approx}6\%$ spread; DenseFlash is not deployable (no cutoff).}\par}
@@ -347,10 +347,10 @@
 \begin{frame}[label=bktblackbox]
   \talktitle{Black-box: masked memory is quadratic, flash is linear}
   \centering
-  \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{talk_memory_fit.pdf}
+  \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{04_memory_vs_n.pdf}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{Measured points behind \texttt{04\_memory\_vs\_n}; $B{=}64$, fp16, $L{=}1$. Fits: masked cuDNN quadratic, DenseFlash linear. The cuDNN route OOMs at $N{=}8192$; DenseFlash reaches $N{=}32768$ at 6.4\,GB.}\par}
+  {\footnotesize\textcolor{talkgray}{Measured points and fitted projections behind \texttt{04\_memory\_vs\_n}; $B{=}64$, fp16, $L{=}1$. The cuDNN route OOMs at $N{=}8192$; DenseFlash reaches $N{=}32768$ at 6.4\,GB.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------

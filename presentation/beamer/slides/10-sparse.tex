@@ -211,43 +211,10 @@
 \begin{frame}[c]
   \talktitle{Mask cost is build + store, not the kernel}
   \centering
-  \begin{tikzpicture}[
-    x=1mm, y=1mm,
-    cell/.style={rectangle, draw=talkgray!30, fill=talklight, inner sep=0pt,
-      minimum width=4.2mm, minimum height=4.2mm},
-    hot/.style={cell, fill=talkteal!30, draw=talkteal!60},
-    dense/.style={cell, fill=talkorange!25, draw=talkorange!60},
-    lab/.style={font=\scriptsize, text=talkgray, align=center},
-    big/.style={font=\large, text=tudblue, align=center},
-    arr/.style={-{Latex[length=2mm]}, thick, draw=talkgray},
-  ]
-    % logical mask: K entries per row
-    \foreach \r/\ka/\kb in {0/1/3, 1/2/4, 2/0/3, 3/1/4, 4/2/3} {
-      \foreach \c in {0,...,5} {
-        \node[cell] at (-34 + \c*4.6, 8 - \r*4.6) {};
-      }
-      \node[hot] at (-34 + \ka*4.6, 8 - \r*4.6) {};
-      \node[hot] at (-34 + \kb*4.6, 8 - \r*4.6) {};
-    }
-    \node[lab] at (-22.5, -15) {logical mask: $K$ per row (bool)};
+  \includegraphics[width=\textwidth,height=0.64\textheight,keepaspectratio]{mask_cost_scaling.pdf}
+  \vspace{2mm}
 
-    % stored bias: dense N x N float
-    \foreach \r in {0,...,4} {
-      \foreach \c in {0,...,5} {
-        \node[dense] at (11 + \c*4.6, 8 - \r*4.6) {};
-      }
-    }
-    \node[lab] at (22.5, -15) {stored bias: $N{\times}N$ floats};
-
-    \draw[arr] (-10.5, -2) -- (9.5, -2);
-    \node[lab, above] at (-0.5, -2) {materialize};
-
-    \node[big] at (-22.5, -22) {4.41 ms};
-    \node[lab] at (-22.5, -27) {mask build at $N{=}8192$\\14$\times$ the kernel it feeds};
-    \node[big] at (22.5, -22) {1032 MB};
-    \node[lab] at (22.5, -27) {float bias at $N{=}8192$\\dense despite $K$ per row};
-  \end{tikzpicture}
-  \par\vspace{2mm}
+  {\footnotesize\textcolor{talkgray}{At $N{=}8192$: build 4.41\,ms, bool$\to$float 1.97\,ms, masked kernel 0.66\,ms (unmasked 0.31\,ms); stored bias 1032\,MB vs kernel 5\,MB.}\par}
   {\small\textcolor{talkgray}{Caching removes the distance rebuild, not the mask: a time fix, not a memory fix.}\par}
 \end{frame}
 

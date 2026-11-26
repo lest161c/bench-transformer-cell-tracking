@@ -48,10 +48,11 @@ def _load_summary(path: Path) -> pd.Series:
     return frame.iloc[0]
 
 
-def _plot(summary: pd.Series, out_prefix: Path) -> None:
+def _plot(summary: pd.Series, out_prefix: Path, feature_label: str = "regionprops features") -> None:
     compute_ms = float(summary["compute_ms"])
     shares = [
-        (label, float(summary[column]) / compute_ms, color)
+        (feature_label if label == "regionprops features" else label,
+         float(summary[column]) / compute_ms, color)
         for label, column, color in STAGES
     ]
 
@@ -108,7 +109,7 @@ def _plot(summary: pd.Series, out_prefix: Path) -> None:
         "sources": [str(DEFAULT_SUMMARY.resolve())],
         "values": (
             "stage shares of compute_ms for the real vanvliet aggregate at "
-            "N=32768 (predict, regionprops features, build_graph, normalize, "
+            "N=32768 (predict, " + feature_label + ", build_graph, normalize, "
             "greedy, build_windows)"
         ),
         "note": (
@@ -123,9 +124,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--summary", type=Path, default=DEFAULT_SUMMARY)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--feature-label",
+        default="regionprops features",
+        help="Legend label for the feature-extraction stage.",
+    )
     args = parser.parse_args()
     summary = _load_summary(args.summary)
-    _plot(summary, args.out)
+    _plot(summary, args.out, feature_label=args.feature_label)
     print(f"wrote {args.out.with_suffix('.pdf')}")
     return 0
 

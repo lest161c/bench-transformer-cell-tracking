@@ -82,6 +82,7 @@ read `REPO_ROOT` from `~/.bench.env`.
 | Coordinate shortcut diagnostic | `python -m src.analysis.coord_shortcut_diagnostic` | `runs/diagnose_coord_shortcut*/mode_{A,B,C}.csv`, PNG | DONE (A500) |
 | End-to-end SSL → downstream | `python -m src.analysis.end_to_end_diagnostic` | `runs/diagnose_end_to_end/downstream_{R,A,B,C}.csv`, PNG | DONE (A500) |
 | Unified edge probe (10-fold CV + per-pair significance) | `python -m src.edge_probing.unified_edge_probe` + `python -m src.analysis.probe_paired_significance` | `results/probes/unified_probe_results_cv10.json` + `probe_paired_significance.json` | DONE (A500, refreshed 2026-09-24; supersedes 5-fold) |
+| Feature-injection figures | `src/analysis/generate_feature_injection_figure.py` | `results/feature_injection_provenance.csv`; `report-shorten/figs/{18_feature_injection_comparison,feature_injection_provenance}.{pdf,meta.json}` | DONE |
 | DINOv2 full SSL pretraining | — | `$TRK/runs/ssl_dino_pretrain/` | **NOT-NEEDED** (never completed) |
 | Multi-seed K-sweep (42/43/44) | `run_single_config.slurm` (cluster) | `results/knn_sweep/` variance estimates | PENDING (cluster) |
 | DeepCell cross-dataset eval | `slurm/cross_dataset_eval.slurm` (cluster) | `$TRK/results/cross_dataset/deepcell/...` | PENDING (cluster) |
@@ -267,6 +268,29 @@ only probe-head init / fold-shuffle / batch-order noise; the frozen encoders
 are identical across seeds, so encoder-level uncertainty is not addressed.
 
 ---
+
+### 4.11 Feature-injection figures (report + provenance deck variant)
+
+Purpose: render the learned-feature AOGM comparison from one documented
+table. The table is written to
+`results/feature_injection_provenance.csv`
+(`dataset,method,mean,std,provenance,source`). Ours rows are the corrected
+mean-across-test-videos aggregation (Bacteria 8.81 +/- 2.11, DeepCell
+19.35 +/- 0.76; labbook 2026-10-15, not the superseded 48.67 artifact).
+Reference rows are Achard Tables 3.4/3.5 point estimates with no multiseed
+spread, so their `std` is blank.
+
+```bash
+python benchmark_ssl/src/analysis/generate_feature_injection_figure.py
+# report: report-shorten/figs/18_feature_injection_comparison.{pdf,meta.json}
+
+python benchmark_ssl/src/analysis/generate_feature_injection_figure.py \
+    --variant provenance
+# deck: report-shorten/figs/feature_injection_provenance.{pdf,meta.json}
+```
+
+The provenance variant draws ours as 3-seed mean+/-std and reference rows
+grey/hatched, so the source separation is visible in the figure.
 
 ## 5. Early-stopping guidance
 
