@@ -209,37 +209,46 @@
 %     dense additive mask keeps time and memory quadratic.
 % ----------------------------------------------------------------------
 \begin{frame}[c]
-  \talktitle{The mask cost is caller-side; caching does not remove it}
+  \talktitle{Mask cost is build + store, not the kernel}
   \centering
-  \begin{columns}[c]
-    \begin{column}{0.54\textwidth}
-      \centering
-      \includegraphics[height=0.64\textheight,keepaspectratio]{mask_construction_panel.png}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \centering
-      \begin{tikzpicture}[
-        card/.style={draw=talkgray!40, fill=talklight, rounded corners=1.5mm,
-          text width=44mm, align=center, inner sep=2.2mm, font=\small,
-          text=talkgray},
-      ]
-        \node[card] (one) at (0,0) {%
-          {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{4.41 ms}}}\par
-          \vspace{1mm}
-          {\scriptsize mask construction at $N{=}8192$}\par
-          {\scriptsize 14$\times$ the kernel call it feeds}%
-        };
-        \node[card, below=3mm of one] (two) {%
-          {\fontsize{4.5mm}{5.4mm}\selectfont\textcolor{tudblue}{\textbf{1032 MB}}}\par
-          \vspace{1mm}
-          {\scriptsize bool mask materialized to float}\par
-          {\scriptsize 1.97 ms at $N{=}8192$}%
-        };
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
+  \begin{tikzpicture}[
+    x=1mm, y=1mm,
+    cell/.style={rectangle, draw=talkgray!30, fill=talklight, inner sep=0pt,
+      minimum width=4.2mm, minimum height=4.2mm},
+    hot/.style={cell, fill=talkteal!30, draw=talkteal!60},
+    dense/.style={cell, fill=talkorange!25, draw=talkorange!60},
+    lab/.style={font=\scriptsize, text=talkgray, align=center},
+    big/.style={font=\large, text=tudblue, align=center},
+    arr/.style={-{Latex[length=2mm]}, thick, draw=talkgray},
+  ]
+    % logical mask: K entries per row
+    \foreach \r/\ka/\kb in {0/1/3, 1/2/4, 2/0/3, 3/1/4, 4/2/3} {
+      \foreach \c in {0,...,5} {
+        \node[cell] at (-34 + \c*4.6, 8 - \r*4.6) {};
+      }
+      \node[hot] at (-34 + \ka*4.6, 8 - \r*4.6) {};
+      \node[hot] at (-34 + \kb*4.6, 8 - \r*4.6) {};
+    }
+    \node[lab] at (-22.5, -15) {logical mask: $K$ per row (bool)};
+
+    % stored bias: dense N x N float
+    \foreach \r in {0,...,4} {
+      \foreach \c in {0,...,5} {
+        \node[dense] at (11 + \c*4.6, 8 - \r*4.6) {};
+      }
+    }
+    \node[lab] at (22.5, -15) {stored bias: $N{\times}N$ floats};
+
+    \draw[arr] (-10.5, -2) -- (9.5, -2);
+    \node[lab, above] at (-0.5, -2) {materialize};
+
+    \node[big] at (-22.5, -22) {4.41 ms};
+    \node[lab] at (-22.5, -27) {mask build at $N{=}8192$\\14$\times$ the kernel it feeds};
+    \node[big] at (22.5, -22) {1032 MB};
+    \node[lab] at (22.5, -27) {float bias at $N{=}8192$\\dense despite $K$ per row};
+  \end{tikzpicture}
   \par\vspace{2mm}
-  {\scriptsize\textcolor{talkgray}{Key: the $K$-sparse bool mask becomes a dense float $N{\times}N$ bias --- 1032\,MB at $N{=}8192$ (1.97\,ms) --- so masked memory stays $\mathcal{O}(N^2)$.}\par}
+  {\small\textcolor{talkgray}{Caching removes the distance rebuild, not the mask: a time fix, not a memory fix.}\par}
 \end{frame}
 
 
