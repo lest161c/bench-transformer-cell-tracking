@@ -1,5 +1,5 @@
 % ======================================================================
-% 90-backup.tex -- backup slides B1-B13 and B17 (untimed Q&A material).
+% 90-backup.tex -- backup slides B1-B13 (untimed Q&A material).
 %
 % SPEC 0069 additions: B16 discarded candidates (from the main deck, T3)
 % and B17 distance-cache effect (T4 moved the component-ratio figure to
@@ -351,25 +351,6 @@
   \vspace{2mm}
 
   {\footnotesize\textcolor{talkgray}{Measured points behind \texttt{04\_memory\_vs\_n}; $B{=}64$, fp16, $L{=}1$. Fits: masked cuDNN quadratic, DenseFlash linear. The cuDNN route OOMs at $N{=}8192$; DenseFlash reaches $N{=}32768$ at 6.4\,GB.}\par}
-\end{frame}
-
-% ----------------------------------------------------------------------
-% B17 -- distance-cache effect (SPEC 0069 T22, owner directive). The
-% former inference component-ratio figure (talk_component_ratio_b64) was
-% a deck-only asset that never appeared in the report and was removed.
-% SPEC 0074: S46 is CachedDistAttention-only -- the report figure also
-% plots SparseMask, but there the dist_cache flag moves KNN-index
-% construction inside the timed forward, which is a different experiment
-% and must not share this diagram. Talk asset:
-% assets/talk_dist_cache_cacheddist.pdf.
-% ----------------------------------------------------------------------
-\begin{frame}
-  \talktitle{Distance-cache effect (CachedDistAttention)}
-  \centering
-  \includegraphics[width=0.82\textwidth,height=0.60\textheight,keepaspectratio]{talk_dist_cache_cacheddist.pdf}\par
-  \vspace{2mm}
-
-  {\footnotesize Cache off = per-layer distance rebuild; on = shared distances; epoch bound ${\approx}1.02$--$1.04\times$.\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
