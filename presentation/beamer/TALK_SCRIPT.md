@@ -266,12 +266,14 @@ Last comparison: training. An instrumented production loop on five exclusive
 H100 nodes puts the batch phase at 97.7 per cent of the epoch, the
 dataloader at 0.5, validation at 1.1. GPU kernels occupy about 48 per cent
 of the step wall. The attention modules are 10.05 per cent of the step, so
-the Amdahl share s is about 0.098. With the isolated kernel speedup k of
-about 1.75, the end-to-end prediction is 1.044; the B 64 kernel data would
-raise it to about 1.08. The measured per-epoch difference between dense and
-DenseFlash is 2.9 per cent, inside the roughly six per cent three-seed
-spread, and per-epoch time is flat across K: 198 to 205 seconds for the
-sparse configurations, 212 to 216 for dense. So attention is not the
+the Amdahl share s is about 0.098. With the deployable SparseMask kernel
+speedup k of about 1.31 at B equals 1, the end-to-end prediction is 1.024;
+the B 64 kernel data would raise it to about 1.06. DenseFlash's earlier k of
+1.75 is not the deployable input because DenseFlash drops the cutoff. The
+measured per-epoch difference between dense and DenseFlash is 2.9 per cent,
+inside the roughly six per cent three-seed spread, and per-epoch time is flat
+across K: 198 to 205 seconds for the sparse configurations, 212 to 216 for
+dense. So attention is not the
 training bottleneck at vanvliet scale. Where is the bottleneck? The
 block-wise normalization chain: 38.7 per cent of the step, 75 of 194
 milliseconds. Its cost is host-side: a per-element Python loop forces 240
@@ -428,14 +430,15 @@ Speaker:
 What I would do next, ordered by expected value. One, the corrected SSL
 objective at full scale under the low-label protocol; it is a small change
 with a large scope effect. Two, the distortion-family sweep, which is a
-proposal sub-question still open. Three, the end-to-end encoder, unfrozen
-under the injection protocol. Four, HOCT-style edge tokens, moving from
-node-level to edge-level representations. Five, the linker ablation,
-separating association-head quality from linker effect, greedy against ILP.
-Six, the large-N accuracy study: whether the cutoff and K equals 16 hold at
-thousands of cells per frame, on a dataset that exists; it was out of scope
-for this semester. The first two stay
-on the SSL thread; the rest remove attribution bounds.
+proposal sub-question still open. Three, separate the decay prior from the
+cutoff mask in a clean ablation. Four, cheap hyperparameter optimization
+beyond the fixed baseline configuration. Five, encoder variants: the
+end-to-end unfrozen path and different frozen encoder configurations. Six,
+the linker ablation, separating association-head quality from linker effect,
+greedy against ILP. Seven, the large-N accuracy study: whether the cutoff
+and K equals 16 hold at thousands of cells per frame, on a dataset that
+exists; it was out of scope for this semester. The first two stay on the SSL
+thread; the rest remove attribution bounds.
 
 ## Slide 22 (65 s) — What these results do not license
 

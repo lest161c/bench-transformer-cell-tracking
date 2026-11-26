@@ -1,0 +1,15 @@
+{
+  "figure": "talk_amdahl_sparsemask",
+  "generator": "presentation/beamer/scripts/generate_talk_amdahl_sparsemask.py",
+  "sources": [
+    "report-shorten/evaluation.tex sec:eval_amdahl",
+    "benchmark_attn/results/full_bench_v2_h100_cache_on.csv"
+  ],
+  "values": {
+    "attention_share_s": 0.098,
+    "sparse_mask_part_speedup_k": 1.31,
+    "sparse_mask_predicted_speedup": 1.0237414232350228,
+    "measured_denseflash_swap_speedup": 1.029
+  },
+  "note": "SparseMask k from the B=1, N=256-512 isolated per-layer forward ratio (dense_masked/mask_knn). DenseFlash k~1.75 is not used as the deployable input; its measured swap is a grey cross-check."
+}

@@ -108,6 +108,8 @@
         {\scriptsize unchanged in every fold--seed cell}%
       }};
   \end{tikzpicture}
+  \par\vspace{3mm}
+  {\scriptsize\textcolor{talkgray}{Condition variation (masked fraction): cib 25.5\%, metA 38.5\%, trpL 38.6\%, pheA 42.9\%, recA 50.3\%, rpsM 54.4\%; recA stays hardest (association error 38--44\% in both arms).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -152,7 +154,7 @@
     NSA\scite{yuan2025native} & compression + block selection & rejected: $11.7\times$ slower at $N{=}128$--$1024$\\
     MiniMax block-sparse & external kernel & reference: $293$\,ms, $44$\,GB at $N{=}8192$\\
     Token reordering\scite{wu2024point} & spatial sort (Point Transformer V3) & not adopted: $0.992$--$1.023\times$ on real centroids\\
-    Neighborhood attention & fixed local windows & not benchmarked: $K$-NN covers the prior\\
+    Neighborhood attention & fixed local windows & not applicable: image-grid method; its stride/dilation does not transfer to cell features\\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -173,7 +175,7 @@
   \includegraphics[width=0.86\textwidth,height=0.57\textheight,keepaspectratio]{01_speed_vs_n_h100.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Isolated per-layer kernels, inference, $B{=}64$, fp16}\par}
+  {\small\textcolor{talkgray}{Isolated per-layer kernels, inference, $B{=}64$, fp16; SparseGather pays per-token $K/V$ copies, so it is slower than dense below the crossover.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -298,6 +300,8 @@
     64 & $0.9839 \pm 0.0003$ & $209.9 \pm 8.0$ & $0.9949 \pm 0.0003$ & $48.4 \pm 0.3$\\
     \bottomrule
   \end{tabular}
+  \par\vspace{2mm}
+  {\scriptsize\textcolor{talkgray}{$K{=}16$ = smallest safe count on held-out trpL; $K{=}32$ = accuracy-first. DeepCell transfer: every sparse $K$ matches dense within seed variance ($K{=}32$ 593.2 vs $K{=}16$ 606.7), so $K{=}32$ is not significantly better.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -332,7 +336,7 @@
   \includegraphics[width=0.86\textwidth,height=0.57\textheight,keepaspectratio]{full_model_inference_grid_b64_parts_forward_time.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Full model, inference, $B{=}64$ (linker skipped)}\par}
+  {\small\textcolor{talkgray}{Full model, inference, $B{=}64$ (linker skipped). The full-model grid ends at $N{=}8192$; beyond that only isolated-kernel data exists, and dense OOMs at $8192$.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -358,7 +362,7 @@
   \includegraphics[width=0.82\textwidth,height=0.55\textheight,keepaspectratio]{full_model_inference_grid_b64_parts_memory.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Full model, inference, $B{=}64$ (linker skipped)}\par}
+  {\small\textcolor{talkgray}{Full model, inference, $B{=}64$ (linker skipped). Peak reserved includes weights, non-attention activations and output normalization; the attention working set is ${\approx}1.6$\,GB at $N{=}8192$. Flex 50.1\,GB; SparseMask 85.6\,GB; dense OOM.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -384,10 +388,10 @@
 \begin{frame}[c]
   \talktitle{Real sequences: prediction dominates the pipeline}
   \centering
-  \includegraphics[width=0.94\textwidth,height=0.54\textheight,keepaspectratio]{real_sequence_pipeline_stage_shares.pdf}
+  \includegraphics[width=0.94\textwidth,height=0.54\textheight,keepaspectratio]{real_sequence_pipeline_stage_shares_fastrp.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Full Trackastra\scite{gallusser2024trackastra} pipeline, inference, real vanvliet\scite{vanvliet2018} prefixes; default RelativePositionalAttention, greedy linker measured; attention sits inside the predict share (not resolved by the stage profiling)}\par}
+  {\small\textcolor{talkgray}{Full Trackastra\scite{gallusser2024trackastra} pipeline, inference, real vanvliet\scite{vanvliet2018} prefixes. Attention sits inside the predict share; the stage profiler logs predict as one number, so resolving it needs a rerun with sub-stage instrumentation (not done here).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -424,7 +428,7 @@
   \includegraphics[width=0.94\textwidth]{talk_training_step_shares.pdf}
   \vspace{3mm}
 
-  {\small\textcolor{talkgray}{Attention 11.7\% of GPU time, 10\% of step; swap 2.9\% within ${\approx}6\%$ spread ${\Rightarrow}$ no comparison shown.}\par}
+  {\small\textcolor{talkgray}{Attention 11.7\% of GPU time, 10\% of step; swap 2.9\% within ${\approx}6\%$ spread.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -489,7 +493,4 @@
     SparseMask OOMs; 6.4 vs 50.9\,GB at $N{=}32768$\\
     \bottomrule
   \end{tabular}
-  \vspace{3mm}
-
-  {\small\textcolor{talkgray}{Real sequences: linker 13.8\% of compute, not 99\%.}\par}
 \end{frame}

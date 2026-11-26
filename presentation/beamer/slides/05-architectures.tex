@@ -206,6 +206,7 @@
 
   \archspec{$\mathcal{O}(N^2 d)\cdot\mathcal{O}(N^2)$}{masked cuDNN}{kept, $K$ nearest}{mask from $K$/query, not $N^2$}
   \par\vspace{1mm}
+  {\scriptsize\textcolor{talkgray}{Memory stays $\mathcal{O}(N^2)$: the dense $N{\times}N$ mask is materialized and stored ($0/-\infty$); only its entries are sparse, not its shape. At $B{=}1$ the path is launch-bound, so SparseMask's $1.31\times$ is below the cache's $1.76\times$; at $B{=}64$ mask construction dominates and SparseMask reaches $2.3\times$ at $N{=}512$. FlexAttention is the memory-sparse masked alternative.}\par}
 
 \end{frame}
 

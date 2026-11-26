@@ -1,5 +1,5 @@
 % ======================================================================
-% 90-backup.tex -- backup slides B1-B17 (untimed Q&A material).
+% 90-backup.tex -- backup slides B1-B13 and B17 (untimed Q&A material).
 %
 % SPEC 0069 additions: B16 discarded candidates (from the main deck, T3)
 % and B17 distance-cache effect (T4 moved the component-ratio figure to
@@ -22,7 +22,7 @@
 \begin{frame}
   \talktitle{Full speed detail}
   \centering
-  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{01_speed_vs_n_h100_detail.pdf}
+  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{01_speed_vs_n_h100_detail_spaced.pdf}
 
 
 \end{frame}
@@ -33,11 +33,12 @@
 % It stays full-width so the wide three-panel figure remains readable.
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Full mask decomposition}
+  \talktitle{Mask cost: build, carry, and dtype}
   \centering
-  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{20_mask_decomposition.pdf}
+  \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{20_mask_decomposition.pdf}\par
+  \vspace{2mm}
 
-
+  {\footnotesize\textcolor{talkgray}{Where the masked route's caller-side time and memory go at $d_{\text{head}}{=}64$: construction dominates from $N{\ge}4096$, carrying is secondary, and the bool$\to$float materialization adds the peak.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -51,14 +52,9 @@
 % mean and median in the main deck).
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Cutoff occupancy}
+  \talktitle{Masked fraction at $d_{\max}{=}256$\,px}
   \centering
-  \includegraphics[width=0.94\textwidth,height=0.60\textheight,keepaspectratio]{masked_fraction.png}\par
-  \vspace{2mm}
-
-  {\footnotesize Pair-weighted mean 42.7\%; median 23.2\%; per-condition means 25.5\% (cib) to 54.4\% (rpsM); $d_{\max}{=}256$\,px (Trackastra default).}
-
-
+  \includegraphics[width=0.94\textwidth,height=0.62\textheight,keepaspectratio]{masked_fraction.png}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -72,20 +68,20 @@
   \scriptsize
   \renewcommand{\arraystretch}{1.0}
   \setlength{\tabcolsep}{1.6mm}
-  \begin{tabular}{@{}p{40mm}p{55mm}p{40mm}@{}}
+  \begin{tabular}{@{}p{34mm}p{38mm}p{30mm}p{30mm}@{}}
     \toprule
-    \textbf{Architecture} & \textbf{Benchmark key and setting} & \textbf{Verified kernel} \\
+    \textbf{Architecture} & \textbf{Config key} & \textbf{Cost} & \textbf{Verified kernel} \\
     \midrule
-    RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN \\
-    CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn}$=-1$ & cuDNN \\
-    DenseFlash & \texttt{dense\_flash}, \texttt{knn}$=-2$ & flash \\
-    SparseGather & \texttt{gather\_matmul}, \texttt{knn}$>0$ & flash/cuBLAS \\
-    SparseMask & \texttt{mask\_knn}, \texttt{knn}$>0$ & cuDNN \\
+    RelativePositionalAttention & \texttt{dense\_masked} (off) & $\mathcal{O}(N^2d)\cdot\mathcal{O}(N^2)$ & cuDNN \\
+    CachedDistAttention & \texttt{dense\_masked} (on) & $\mathcal{O}(N^2d)\cdot\mathcal{O}(N^2)$ & cuDNN \\
+    DenseFlash & \texttt{dense\_flash} & $\mathcal{O}(N^2d)\cdot\mathcal{O}(N)$ & flash \\
+    SparseGather & \texttt{gather\_matmul} & $\mathcal{O}(Nkd)\cdot\mathcal{O}(Nk)$ & flash/cuBLAS \\
+    SparseMask & \texttt{mask\_knn} & $\mathcal{O}(N^2d)\cdot\mathcal{O}(N^2)$ & cuDNN \\
     \bottomrule
   \end{tabular}
   \vspace{3mm}
 
-  {\footnotesize Measured on H100 / torch 2.14 at $d_{\text{head}}{=}64$; Trackastra's real $d_{\text{head}}{=}40$ is also served by cuDNN.}
+  {\footnotesize Measured on H100 / torch 2.14 at $d_{\text{head}}{=}64$; Trackastra's real $d_{\text{head}}{=}40$ is also served by cuDNN.}\par
 
 
 \end{frame}
@@ -120,6 +116,8 @@
 
 
   \end{minipage}
+  \par\vspace{2mm}
+  {\footnotesize\textcolor{talkgray}{Method: 3 seeds; in-sample = 5 training conditions; held-out = trpL; bootstrap = sequence-level, 10{,}000 replicates, stratified by seed. $K{=}2$/$K{=}8$ were trained with trpL held out.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -154,7 +152,7 @@
     CNN NT-Xent (frozen)\scite{chen2020simple} & $0.5778 \pm 0.0037$ & $0.5634 \pm 0.0004$ &
     $0.5604 \pm 0.0011$ \\
     \midrule
-    Nearest-centroid ($K{=}1$) & 0.812 & 0.811 & n/a \\
+    Nearest-centroid ($K{=}1$) & 0.812 & 0.811 & \\
     \bottomrule
   \end{tabular}
 
@@ -172,18 +170,18 @@
   \scriptsize
   \renewcommand{\arraystretch}{1.18}
   \setlength{\tabcolsep}{1.6mm}
-  \begin{tabular}{@{}p{40mm}p{24mm}p{24mm}p{40mm}@{}}
+  \begin{tabular}{@{}p{32mm}p{20mm}p{20mm}p{34mm}p{23mm}@{}}
     \toprule
     \textbf{Method} & \textbf{Bacteria AOGM} & \textbf{DeepCell AOGM} &
-    \textbf{Exposure} \\
+    \textbf{Exposure} & \textbf{Source} \\
     \midrule
-    General-2D (Trackastra)\scite{gallusser2024trackastra} & 49.58 & 23.04 & in-domain \\
-    WRFEAT-DO\scite{achard2025thesis} & $11.25 \pm 3.67$ & $19.31 \pm 0.55$ & in-domain \\
-    SAM2.1-Hiera-B+\scite{ravi2024sam2} & $7.00 \pm 2.14$ & $19.93 \pm 1.15$ & zero-shot \\
-    CoTracker3\scite{karaev2025cotracker3} & $20.81 \pm 5.41$ & $18.62 \pm 0.99$ & zero-shot \\
-    Original Trackastra (greedy)\scite{gallusser2024trackastra} & 29.0 & 11.9 & in-domain; GT detections \\
+    General-2D (Trackastra)\scite{gallusser2024trackastra} & 49.58 & 23.04 & in-domain & Trackastra (ref) \\
+    WRFEAT-DO\scite{achard2025thesis} & $11.25 \pm 3.67$ & $19.31 \pm 0.55$ & in-domain & Achard \\
+    SAM2.1-Hiera-B+\scite{ravi2024sam2} & $7.00 \pm 2.14$ & $19.93 \pm 1.15$ & zero-shot & Achard \\
+    CoTracker3\scite{karaev2025cotracker3} & $20.81 \pm 5.41$ & $18.62 \pm 0.99$ & zero-shot & Achard \\
+    Original Trackastra (greedy)\scite{gallusser2024trackastra} & 29.0 & 11.9 & in-domain; GT det. & Trackastra (ref) \\
     ScaledCNN (DynaCLR recipe, ours)\scite{hirata2025dynacl} & $8.81 \pm 2.11$ & $19.35 \pm 0.76$ &
-    Bacteria in-domain; DeepCell held out (91/27) \\
+    Bacteria in-domain; DeepCell held out (91/27) & This work (3 seeds) \\
     \bottomrule
   \end{tabular}
 
@@ -195,29 +193,30 @@
 % Sources: tab:app_pretext and sec:pretext.
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Pretext and coordinate solvability}
+  \talktitle{Warp labels are recoverable from coordinates alone}
   \centering
   \scriptsize
   \renewcommand{\arraystretch}{1.2}
   \setlength{\tabcolsep}{2mm}
+  {\footnotesize\textcolor{talkgray}{Question: does the pretext's label $i\mapsto T(i)$ require appearance, or can it be solved from positions? Test: recover the true correspondence with coordinate-only solvers; numbers = true-identity accuracy.}\par}
+  \vspace{2mm}
   \begin{minipage}{0.92\textwidth}
     \centering
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{52mm}cccc@{}}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{30mm}ccp{48mm}@{}}
       \toprule
-      \textbf{Configuration} & \textbf{ICP} & \textbf{Warp-family solver} &
-      \textbf{Oracle} & \textbf{Random} \\
+      \textbf{Coordinate-only solver} & \textbf{Applied} & \textbf{Wider} & \textbf{What it is} \\
       \midrule
-      Applied (affine $10^\circ$ + jitter 4 + dropout 0.1) &
-      \textbf{0.854} & \textbf{0.982} & \textbf{0.999} & 0.032 \\
-      Wider (affine $25^\circ$ + jitter 8 + dropout 0.1) &
-      0.629 & 0.900 & 0.933 & 0.031 \\
+      Random guess & 0.032 & 0.031 & chance baseline \\
+      ICP\scite{besl1992method} & 0.854 & 0.629 & iterative closest point \\
+      Warp-family solver & \textbf{0.982} & \textbf{0.900} & Umeyama\scite{umeyama1991least} fit + Hungarian\scite{kuhn1955hungarian} \\
+      Oracle & 0.999 & 0.933 & true correspondence (upper bound) \\
       \bottomrule
     \end{tabular*}
 
     \vspace{4mm}
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{64mm}p{58mm}@{}}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{60mm}p{52mm}@{}}
       \toprule
-      \textbf{Collapse audit} & \textbf{Value} \\
+      \textbf{Collapse audit (pretext training)} & \textbf{Value} \\
       \midrule
       Random init / warp pretext / matched control & 0.500 / 0.500 / 0.500 \\
       Pretext SSL loss & 0.161 (entropy floor) \\
@@ -227,61 +226,23 @@
   \end{minipage}
   \vspace{2mm}
 
-  {\footnotesize ICP\scite{besl1992method}; warp-family solver: Umeyama\scite{umeyama1991least}; assignment: Hungarian\scite{kuhn1955hungarian}.}
+  {\footnotesize\textcolor{talkgray}{Applied = affine $10^\circ$ + jitter 4 + dropout 0.1; wider = affine $25^\circ$ + jitter 8 + dropout 0.1. The lower table audits the pretext objective, not the downstream head on augmented features: all arms sit at chance because BCE has an all-negative stationary point.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
-% B9 -- epoch/Amdahl and architecture complexity.
-% Sources: sec:eval_amdahl and tab:complexity.
+% B9 -- epoch/Amdahl bound.
+% Sources: sec:eval_amdahl; attention share s=0.098; deployable SparseMask
+% per-layer forward ratio k~1.31 (B=1, N=256-512); DenseFlash k~1.75 is
+% retained only as a non-deployable cross-check. Complexity moved to the
+% kernel-verification frame (S35).
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Amdahl and complexity}
+  \talktitle{Amdahl: the training bound is a few percent}
   \centering
-  \begin{minipage}{0.39\textwidth}
-    \centering
-    \scriptsize
-    \renewcommand{\arraystretch}{1.12}
-    \setlength{\tabcolsep}{1.4mm}
-    \begin{tabular}{@{}p{30mm}r@{}}
-      \toprule
-      \textbf{Epoch / step share} & \textbf{Value} \\
-      \midrule
-      Batch phase & 97.7\% \\
-      Normalization chain & 38.7\% \\
-      Attention & 10.05\% \\
-      GPU kernels & $\sim$48\% \\
-      Norm GPU kernels & 1.6--2.1\% \\
-      \midrule
-      Amdahl share $s$ & 0.098 \\
-      Predicted, $k\approx1.75$ & 1.044 \\
-      Predicted, $B{=}64$ ratio & $\approx$1.08 \\
-      Measured per-epoch & 2.9\% \\
-      Three-seed CV spread & $\pm$6\% \\
-      \bottomrule
-    \end{tabular}
-  \end{minipage}\hfill
-  \begin{minipage}{0.58\textwidth}
-    \centering
-    \scriptsize
-    \renewcommand{\arraystretch}{1.25}
-    \setlength{\tabcolsep}{0.8mm}
-    \begin{tabular}{@{}p{40mm}ccp{8mm}@{}}
-      \toprule
-      \textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Loc.} \\
-      \midrule
-      RelativePositionalAttention & $\mathcal{O}(N^2d)$ & $\mathcal{O}(N^2)$ & yes \\
-      CachedDistAttention & $\mathcal{O}(N^2d)$ & $\mathcal{O}(N^2)$ & yes \\
-      DenseFlash & $\mathcal{O}(N^2d)$ & $\mathcal{O}(N)$ & no \\
-      SparseGather & $\mathcal{O}(Nkd)$ & $\mathcal{O}(Nk)$ & yes \\
-      SparseMask & $\mathcal{O}(N^2d)$ & $\mathcal{O}(N^2)$ & yes \\
-      \bottomrule
-    \end{tabular}
+  \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{talk_amdahl_sparsemask.pdf}
+  \vspace{2mm}
 
-
-  \end{minipage}
-  \vspace{1mm}
-
-  {\footnotesize Step wall 194.5\,ms; $k{\approx}1.75$ = isolated DenseFlash vs.\ CachedDistAttention forward, $B{=}1$, $N{=}256$--$512$. Bar segments: chain 38.7\% incl.\ its 1.9\% kernels; attention 11.7\% family, 10.05\% module span (Amdahl basis); other kernels 34.7\% = elementwise 17.7, scatter/gather 5.8, reduction 4.9, GEMM 2.3, other 4.6, memcpy 1.3; host-side 15.0. Source: \texttt{trace\_aggregation.json}.}
+  {\footnotesize\textcolor{talkgray}{$s$ = attention share of the step ($0.098$); SparseMask $k\approx1.31$ ($B{=}1$, $N{=}256$--$512$) gives $S_{\mathrm{e2e}}\approx1.024$. Measured DenseFlash swap $2.9\%$, within the ${\approx}6\%$ spread; DenseFlash is not deployable (no cutoff).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -308,24 +269,10 @@
 \begin{frame}
   \talktitle{Training-mode benchmarks}
   \centering
-  \footnotesize
-  \renewcommand{\arraystretch}{1.3}
-  \setlength{\tabcolsep}{3mm}
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    \textbf{Configuration} & \textbf{Forward ms} & \textbf{Backward ms} & \textbf{Total ms}\\
-    \midrule
-    CachedDistAttention & 5.82 & 1.68 & 7.50\\
-    DenseFlash & 0.36 & 0.94 & 1.30\\
-    SparseMask ($K{=}16$) & 1.25 & 1.69 & 2.94\\
-    SparseSoftmax ($K{=}16$) & 1.08 & 1.70 & 2.78\\
-    SparseGather ($K{=}16$) & 0.99 & 2.55 & 3.54\\
-    FlexAttention & 0.85 & 2.38 & 3.23\\
-    \bottomrule
-  \end{tabular}
-  \vspace{3mm}
+  \includegraphics[width=0.82\textwidth,height=0.62\textheight,keepaspectratio]{backward_pass.pdf}
+  \vspace{2mm}
 
-  {\footnotesize Backward at $N{=}8192$, $K{=}16$: sparse backwards stay flash-class (${\approx}1.8\times$ the DenseFlash backward) -- no $O(N^2)$ cost hides in training; the quadratic cost lives in the CachedDistAttention forward. Grad-forward matches inference within ${\sim}2\%$ on the SDPA paths; the exception is the gather path, whose autograd graph retains the gathered $K/V$ tensors: training-forward OOMs at $N{=}32768$ (25.5 GB at $N{=}16384$) where inference fits (50.9 GB).\par}
+  {\footnotesize\textcolor{talkgray}{$N{=}8192$, $K{=}16$: sparse backwards stay flash-class (${\approx}1.8\times$ DenseFlash backward); the quadratic cost is in the CachedDistAttention forward. SparseGather is heaviest (2.55\,ms backward) and its training-forward OOMs at 32k because autograd retains the gathered $K/V$.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -336,41 +283,41 @@
 % stored artifact. Do not promote to a main-deck claim.
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Feature-use and cosine controls (report prose only)}
+  \talktitle{Feature-use control: the head uses features, not identity}
   \centering
-  \begin{minipage}{0.46\textwidth}
-    \centering
-    {\small\textbf{Feature-use control}}\par\vspace{2mm}
-    \scriptsize
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{@{}lr@{}}
-      \toprule
-      Feature condition & Bacteria AOGM\\
-      \midrule
-      normal & 8.81\\
-      shuffled & 9.75\\
-      zeroed (OOD) & 150.6\\
-      \bottomrule
-    \end{tabular}
-  \end{minipage}\hfill
-  \begin{minipage}{0.46\textwidth}
-    \centering
-    {\small\textbf{Cosine-only protocol}}\par\vspace{2mm}
-    \scriptsize
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{@{}lr@{}}
-      \toprule
-      Quantity & Value\\
-      \midrule
-      AOGM & $\sim$88332\\
-      same-cell cosine & 0.987\\
-      different-cell cosine & 0.968\\
-      \bottomrule
-    \end{tabular}
-  \end{minipage}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Feature condition & Bacteria AOGM \\
+    \midrule
+    normal & 8.81 \\
+    shuffled & 9.75 \\
+    zeroed (OOD) & 150.6 \\
+    \bottomrule
+  \end{tabular}
   \vspace{4mm}
 
-  {\footnotesize No matched no-feature arm; zero row is an OOD probe; cosine predates the aggregation correction.}
+  {\footnotesize\textcolor{talkgray}{Why: separate feature reliance from per-cell identity. Zeroing breaks the head (OOD probe, not a no-feature trained baseline), but shuffling identity costs only $+0.94$ AOGM; the head consumes features without depending on their identity alone.}\par}
+\end{frame}
+
+\begin{frame}
+  \talktitle{Cosine-only protocol over-links near-uniform embeddings}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Quantity & Value \\
+    \midrule
+    AOGM & $\sim$88332 \\
+    same-cell cosine & 0.987 \\
+    different-cell cosine & 0.968 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{4mm}
+
+  {\footnotesize\textcolor{talkgray}{Why: the reference cosine protocol uses raw embedding similarity. Same- and different-cell cosines differ by only 0.019, so a 0.5 threshold links nearly every pair and the tracker over-links; the protocol is not discriminative on these embeddings.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -386,13 +333,13 @@
   \talktitle{NVIDIA docs: cuDNN SDPA is FlashAttention-2 with masks}
   \centering
   \begin{columns}[c]
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.44\textwidth}
       \centering
       \includegraphics[height=0.50\textheight,keepaspectratio]{nvidia_docs_attention_fap2_matrix.png}
     \end{column}
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
-      \includegraphics[height=0.25\textheight,keepaspectratio]{nvidia_docs_bias_mask_tensor.png}
+      \includegraphics[height=0.42\textheight,keepaspectratio]{nvidia_docs_bias_mask_tensor.png}
     \end{column}
   \end{columns}
   \vspace{2mm}
@@ -408,108 +355,12 @@
 % kernel is proprietary, so the comparison stays black-box.
 % ----------------------------------------------------------------------
 \begin{frame}[label=bktblackbox]
-  \talktitle{Black-box: the masked cuDNN route does not scale like flash}
+  \talktitle{Black-box: masked memory is quadratic, flash is linear}
   \centering
-  \small
-  \renewcommand{\arraystretch}{1.35}
-  \setlength{\tabcolsep}{9pt}
-  \begin{tabular}{@{}lrrrr@{}}
-    \toprule
-    $N$ & 512 & 1024 & 2048 & 4096\\
-    \midrule
-    Masked route (cuDNN) & 0.62 GB & 2.36 GB & 9.20 GB & 36.32 GB\\
-    DenseFlash (flash) & 0.10 GB & 0.20 GB & 0.40 GB & 0.80 GB\\
-    \bottomrule
-  \end{tabular}
-  \vspace{4mm}
+  \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{talk_memory_fit.pdf}
+  \vspace{2mm}
 
-  {\footnotesize Measured points behind \texttt{04\_memory\_vs\_n}; $B{=}64$, fp16, $L{=}1$. cuDNN route OOMs at $N{=}8192$; DenseFlash reaches $N{=}32768$ at 6.4 GB.\par}
-\end{frame}
-
-% ----------------------------------------------------------------------
-% B14 -- full-model inference detail, B=64.
-% Source: sec:eval_inference and tab:full_model_inference_b64.
-% ----------------------------------------------------------------------
-\begin{frame}
-  \talktitle{Full-model inference detail: $B{=}64$}
-  \centering
-  \vspace{4mm}
-  \scriptsize
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lrrrr@{}}
-    \toprule
-    \multicolumn{5}{c}{Speedup vs RelativePositionalAttention, linker skipped}\\
-    \midrule
-    Variant & Total $N{=}4096$ & Forward $N{=}4096$ & Peak MB $N{=}4096$ & Peak MB $N{=}8192$\\
-    \midrule
-    RelativePositionalAttention & 1.00 & 1.00 & 25,378 & OOM\\
-    CachedDistAttention & 1.055 & 1.087 & 37,698 & OOM\\
-    SparseMask ($K{=}16$) & 1.990 & 3.083 & 22,338 & 85,638\\
-    SparseGather ($K{=}16$) & 1.352 & 1.522 & 16,194 & 56,966\\
-    FlexAttention & 1.411 & 1.869 & 13,762 & 50,054\\
-    \bottomrule
-  \end{tabular}
-  \vspace{4mm}
-
-  {\footnotesize Timing-only synthetic stress test; no accuracy claim at high $N$. The $B{=}64$ total is forward plus output normalization.\par}
-\end{frame}
-
-% ----------------------------------------------------------------------
-% B15 -- full-model inference detail, B=1.
-% Source: sec:eval_inference and tab:app_inference_b1.
-% ----------------------------------------------------------------------
-\begin{frame}
-  \talktitle{Synthetic $B{=}1$ stress test (not production)}
-  \centering
-  \vspace{4mm}
-  \scriptsize
-  \renewcommand{\arraystretch}{1.25}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}lrrrr@{}}
-    \toprule
-    \multicolumn{5}{c}{$N{=}32768$: total includes the CPU greedy linker}\\
-    \midrule
-    Variant & Total (ms) & Forward (ms) & Total speedup & Linker share\\
-    \midrule
-    RelativePositionalAttention & 163,418.8 & 616.2 & 1.00 & 99.3\%\\
-    CachedDistAttention & 161,615.5 & 566.6 & 1.011 & 99.4\%\\
-    SparseMask ($K{=}16$) & 172,141.5 & 171.2 & 0.949 & 99.6\%\\
-    SparseGather ($K{=}16$) & 172,029.5 & 81.5 & 0.950 & 99.7\%\\
-    FlexAttention & 181,331.5 & 371.2 & 0.901 & 99.5\%\\
-    \bottomrule
-  \end{tabular}
-  \vspace{4mm}
-
-  {\footnotesize Fixed-ten-frame synthetic stress test: 3277 cells/frame at $N{=}32768$. See the real-sequence slide for the aggregate.\par}
-\end{frame}
-
-% ----------------------------------------------------------------------
-% B16 -- discarded candidates (moved from the main deck, SPEC 0069 T3).
-% Outside-candidate outcomes: NSA, MiniMax, token reordering, neighborhood
-% attention. Values as in the former main-deck frame; source rows are the
-% report's conclusion and appendix (NSA penalties, MiniMax kernel note,
-% token-reordering paragraph).
-% ----------------------------------------------------------------------
-\begin{frame}
-  \talktitle{What we discarded}
-  \centering
-  \footnotesize
-  \renewcommand{\arraystretch}{1.35}
-  \setlength{\tabcolsep}{2mm}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{94mm}@{}}
-    \toprule
-    \textbf{Candidate} & \textbf{Outcome}\\
-    \midrule
-    NSA\scite{yuan2025native} & 11.7$\times$ slower than CachedDistAttention at $N{=}128$--$1024$; 1.15$\times$ at $N{=}8192$; rejected\\
-    MiniMax & 293 ms and 44 GB at $N{=}8192$; off the frontier at every $N$; reference only\\
-    Token reordering & 0.992--1.023$\times$ on real centroids ($L{=}12$, local A500); block-mask density drops tenfold, time unchanged; not adopted\\
-    Neighborhood attention & prior work, not benchmarked; the $k$-NN variants already cover the same locality prior\\
-    \bottomrule
-  \end{tabular}
-  \vspace{3mm}
-
-  {\scriptsize Unless noted, measurements at $B{=}64$, fp16. These are outside candidates, not part of the four comparisons.}
+  {\footnotesize\textcolor{talkgray}{Measured points behind \texttt{04\_memory\_vs\_n}; $B{=}64$, fp16, $L{=}1$. Fits: masked cuDNN quadratic, DenseFlash linear. The cuDNN route OOMs at $N{=}8192$; DenseFlash reaches $N{=}32768$ at 6.4\,GB.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -521,7 +372,7 @@
 % sec:eval_speed dist_cache paragraph).
 % ----------------------------------------------------------------------
 \begin{frame}
-  \talktitle{Distance-cache effect (appendix)}
+  \talktitle{Distance-cache effect}
   \centering
   \includegraphics[width=0.85\textwidth,height=0.58\textheight,keepaspectratio]{16_dist_cache_effect.pdf}\par
   \vspace{2mm}

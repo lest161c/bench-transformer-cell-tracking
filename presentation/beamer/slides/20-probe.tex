@@ -95,6 +95,8 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
+  \par\vspace{2mm}
+  {\scriptsize\textcolor{talkgray}{Probe training: shared 2-layer MLP ($2D{\to}128{\to}1$), $K$-way cross-entropy; Adam, lr $10^{-3}$, batch 64 anchors, ${\le}200$ epochs, early stop patience 10; z-norm fitted on the training candidate population; 3 probe seeds.}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -114,7 +116,7 @@
 %     plus a held-out probe head (stated on the encoder frame).
 % ----------------------------------------------------------------------
 \begin{frame}[c]
-  \talktitle{Handcrafted leads frame-CV; ScaledCNN leads LOCO}
+  \talktitle{ScaledCNN leads LOCO; handcrafted leads frame-CV}
   \begin{center}
   \small
   \setlength{\tabcolsep}{7pt}
@@ -123,18 +125,18 @@
     \toprule
     \multicolumn{3}{c}{$K{=}8$ candidates, 3 probe seeds, top-1 accuracy}\\
     \midrule
-    Feature & Frame-CV & LOCO\\
+    Feature & LOCO & Frame-CV\\
     \midrule
-    \textcolor{talkteal}{\textbf{ScaledCNN (DynaCLR recipe)}}\scite{hirata2025dynacl} & \textcolor{talkteal}{\textbf{0.8527}} & \textcolor{talkteal}{\textbf{0.8259}}\\
-    Regionprops 13D & 0.8694 & 0.8183\\
-    Hu 20D & 0.8679 & 0.8023\\
-    Regionprops 7D & 0.8422 & 0.7915\\
-    Position-only & 0.8127 & 0.7887\\
-    SAM2.1\scite{ravi2024sam2} & 0.7354 & 0.7256\\
-    DINOv2\scite{oquab2024dinov2} & 0.6782 & 0.6433\\
-    NT-Xent\scite{chen2020simple} & 0.5778 & 0.5634\\
+    \textcolor{talkteal}{\textbf{ScaledCNN (DynaCLR recipe)}}\scite{hirata2025dynacl} & \textcolor{talkteal}{\textbf{0.8259}} & \textcolor{talkteal}{\textbf{0.8527}}\\
+    Regionprops 13D & 0.8183 & 0.8694\\
+    Hu 20D & 0.8023 & 0.8679\\
+    Regionprops 7D & 0.7915 & 0.8422\\
+    Position-only & 0.7887 & 0.8127\\
+    SAM2.1\scite{ravi2024sam2} & 0.7256 & 0.7354\\
+    DINOv2\scite{oquab2024dinov2} & 0.6433 & 0.6782\\
+    NT-Xent\scite{chen2020simple} & 0.5634 & 0.5778\\
     \midrule
-    nearest-centroid ($K{=}1$) & 0.812 & 0.811\\
+    nearest-centroid ($K{=}1$) & 0.811 & 0.812\\
     \bottomrule
   \end{tabular}
   \end{center}
@@ -284,10 +286,12 @@
     \node[block] (conv) at ($(c2.center)+(0, 2.5)$)
       {Conv 3$\times$3 $\to$ BN $\to$ ReLU $\to$ Pool ${\times}4$\\[0.4mm]32 $\to$ 64 $\to$ 128 $\to$ 256};
     \draw[arr] (conv.south) -- ++(0, -2);
-    \node[block] (fc) at ($(c2.center)+(0, -5.5)$) {FC 4096 $\to$ 256};
+    \node[block] (fc) at ($(c2.center)+(0, -5.5)$) {FC 4096 $\to$ 256 $\to$ 128};
     \draw[arr] (fc.south) -- ++(0, -2);
     \node[chip] (out) at ($(c2.center)+(0, -11.5)$) {128-d embedding};
     \node[note] at ($(c2.center)+(0, -18.5)$) {time-aware pairs $t \to t{+}1$, $\tau{=}0.3$\\1.47M params, 100K iters, frozen};
   \end{tikzpicture}
+  \par\vspace{2mm}
+  {\scriptsize\textcolor{talkgray}{Architecture and widths are taken from the DynaCLR/Trackastra ScaledCNN reference, not tuned here; the July attempt used the same backbone without BatchNorm.}\par}
 \end{frame}
 

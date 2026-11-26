@@ -1,0 +1,75 @@
+{
+  "figure": "18_feature_injection_comparison_provenance",
+  "generator": "presentation/beamer/scripts/generate_talk_injection_provenance.py",
+  "sources": [
+    "report-shorten/figs/18_feature_injection_comparison.meta.json",
+    "benchmark_ssl/results/etultra_eval/{bacteria,deepcell}_summary_mean_std.csv"
+  ],
+  "values": {
+    "bacteria": [
+      [
+        "ours",
+        8.81,
+        2.11,
+        true
+      ],
+      [
+        "SAM2.1",
+        7.0,
+        null,
+        false
+      ],
+      [
+        "WRFEAT-DO",
+        11.25,
+        null,
+        false
+      ],
+      [
+        "CoTracker3",
+        20.81,
+        null,
+        false
+      ],
+      [
+        "General-2D",
+        49.58,
+        null,
+        false
+      ]
+    ],
+    "deepcell": [
+      [
+        "ours",
+        19.35,
+        0.76,
+        true
+      ],
+      [
+        "SAM2.1",
+        19.93,
+        null,
+        false
+      ],
+      [
+        "WRFEAT-DO",
+        19.31,
+        null,
+        false
+      ],
+      [
+        "CoTracker3",
+        18.62,
+        null,
+        false
+      ],
+      [
+        "General-2D",
+        23.04,
+        null,
+        false
+      ]
+    ]
+  },
+  "note": "ours = DynaCLR ScaledCNN+BN, 3 seeds, mean+/-std; reference rows from Achard Tables 3.4/3.5, no published spread. DeepCell ours uses the reference 91/27 head split and 12 held-out test videos."
+}

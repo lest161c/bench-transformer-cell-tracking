@@ -35,29 +35,29 @@
   \footnotesize
   \renewcommand{\arraystretch}{1.4}
   \setlength{\tabcolsep}{1.5mm}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{56mm}>{\raggedright\arraybackslash}p{46mm}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{60mm}>{\raggedright\arraybackslash}p{44mm}@{}}
     \toprule
     \textbf{Proposal question} & \textbf{Answer} & \textbf{Measurement}\\
     \midrule
-    Sparse gather attention (+ reordering) &
-    1.990$\times$ at $B{=}64$; fits $N{=}8192$; $K{=}16$ neutral; reordering nil &
-    Full-model grid; epoch time flat; cutoff $+47.5$ AOGM\\
+    Sparse gather attention &
+    SparseMask 1.990$\times$ at $B{=}64$, fits 8192; Flex/Gather own $\ge$16384 &
+    Full-model grid; removing cutoff costs $+47.5$ AOGM ($+$ = worse)\\
     \addlinespace
     SSL labels from geometric distortion &
     Objective collapses; per-anchor fix learns in 100 steps &
     Arms 0.500; loss at entropy floor\\
     \addlinespace
     Which distortion families? &
-    Not swept &
-    Open (next steps)\\
+    Only affine warp $T$ (10$^\circ$/25$^\circ$ + jitter + dropout) tried &
+    Others not swept (next steps)\\
     \addlinespace
     Low-label regime gain? &
     Not answered; rule failed first &
     5-pair protocol; arms at chance\\
     \addlinespace
     Which features carry the signal? &
-    Position + geometry; features add 0.015; 1.47M encoder competitive &
-    Probe 0.826 vs 0.811 LOCO; injection parity\\
+    Position + geometry; features add 0.015 LOCO (0.826 vs 0.811); Frame-CV 0.853 &
+    Coords pick, features re-rank; 1.47M encoder parity in injection\\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -85,14 +85,16 @@
     1 & \textbf{Corrected SSL objective} &
     {\raggedright Per-anchor cross-entropy; full-scale low-label run}\\
     2 & \textbf{Distortion-family sweep} &
-    {\raggedright Which warps produce the most transferable representations (proposal sub-question)}\\
-    3 & \textbf{End-to-end encoder} &
-    {\raggedright Encoder unfrozen; currently frozen injection}\\
-    4 & \textbf{HOCT edge tokens\scite{bragantini2026hoct}} &
-    {\raggedright Node-level tokens $\to$ edge tokens}\\
-    5 & \textbf{Linker ablation} &
+    {\raggedright Which warps produce the most transferable representations}\\
+    3 & \textbf{Decay vs.\ cutoff ablation} &
+    {\raggedright Separate the decay prior from the cutoff mask}\\
+    4 & \textbf{Hyperparameter optimization} &
+    {\raggedright Beyond the fixed baseline config; cheap HPO}\\
+    5 & \textbf{Encoder variants} &
+    {\raggedright End-to-end (unfreeze); different frozen encoder configs}\\
+    6 & \textbf{Linker ablation} &
     {\raggedright Association-head quality vs linker effect}\\
-    6 & \textbf{Large-$N$ accuracy} &
+    7 & \textbf{Large-$N$ accuracy} &
     {\raggedright Cutoff and $K{=}16$ at thousands of cells per frame}\\
     \bottomrule
   \end{tabular}
@@ -117,10 +119,8 @@
     timing-only synthetic grid; checkpoint trained at $N{\approx}50$--$200$\\
     \textbf{No state-of-the-art claim} &
     Bacteria 8.81 vs SAM2.1 7.00; DeepCell 19.35 vs Trackastra 11.9 (GT det.)\\
-    \textbf{No association-head pretraining} &
-    frozen ScaledCNN encoder picked; pretext deprioritized\\
-    \textbf{No low-label gain} &
-    All arms 0.500; rule not met\\
+    \textbf{No association-head pretraining / low-label gain} &
+    frozen ScaledCNN picked; pretext deprioritized; all arms 0.500, rule not met\\
     \textbf{No significance test} &
     two seeds; fold--seed cells share data\\
     \bottomrule

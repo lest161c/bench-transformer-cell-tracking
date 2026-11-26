@@ -85,7 +85,7 @@
         \node[newm] (ln) at (0, 10) {LayerNorm};
         \node[segtl, minimum width=19mm] (s1) at (-19, -3) {proj. feat};
         \node[segm, minimum width=19mm] (s2) at (0, -3) {pos.\ enc.\\(t,x,y)};
-        \node[segm, minimum width=18.5mm] (s3) at (18.75, -3) {shallow\\(area, inertia)};
+        \node[segm, minimum width=18.5mm] (s3) at (18.75, -3) {shallow\\feat};
         \draw[talkgray!40, rounded corners=1.2mm]
           ($(s1.north west)+(-1.2, 1.2)$) rectangle ($(s3.south east)+(1.2, -1.2)$);
         \draw[arr] (sc.south) -- (ph.north);
@@ -113,8 +113,8 @@
 \begin{frame}[c,label=injection]
   \talktitle{Competitive with SAM2.1, not state of the art}
   \centering
-  \includegraphics[height=0.62\textheight,keepaspectratio]{18_feature_injection_comparison.pdf}
+  \includegraphics[height=0.62\textheight,keepaspectratio]{18_feature_injection_comparison_provenance.pdf}
   \vspace{2mm}
 
-  {\small\textcolor{talkgray}{Reference protocol\scite{achard2025thesis}; Bacteria\scite{vanvliet2018}; DeepCell\scite{schwartz2023}; Trackastra\scite{gallusser2024trackastra}; SAM2.1\scite{ravi2024sam2}; CoTracker3\scite{karaev2025cotracker3}.}\par}
+  {\small\textcolor{talkgray}{Ours: 3 seeds, mean$\pm$std. Reference rows (hatched/grey) are taken from Achard's Tables 3.4/3.5, which publish no spread. Protocol\scite{achard2025thesis}; Bacteria\scite{vanvliet2018}; DeepCell\scite{schwartz2023}; Trackastra\scite{gallusser2024trackastra}; SAM2.1\scite{ravi2024sam2}; CoTracker3\scite{karaev2025cotracker3}.}\par}
 \end{frame}
