@@ -290,9 +290,10 @@ python benchmark_ssl/src/analysis/generate_feature_injection_figure.py \
 ```
 
 The provenance variant draws ours as 3-seed mean+/-std and reference rows
-grey/hatched, so the source separation is visible in the figure. It also adds
-the Original Trackastra greedy row (AOGM 11.9 on DeepCell, GT detections,
-black/xx-hatched) as the like-for-like caveat; the report figure excludes it.
+grey/hatched, so the source separation is visible in the figure. The Original
+Trackastra GT rows (greedy 11.9, ILP 7.9) are a separate context footer, not
+same-series bars, following Achard's italic-comparison-row convention; the
+report figure omits them entirely.
 
 ## 5. Early-stopping guidance
 
