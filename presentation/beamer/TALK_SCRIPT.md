@@ -267,9 +267,10 @@ H100 nodes puts the batch phase at 97.7 per cent of the epoch, the
 dataloader at 0.5, validation at 1.1. GPU kernels occupy about 48 per cent
 of the step wall. The attention modules are 10.05 per cent of the step, so
 the Amdahl share s is about 0.098. With the deployable SparseMask kernel
-speedup k of about 1.31 at B equals 1, the end-to-end prediction is 1.024;
-the B 64 kernel data would raise it to about 1.06. DenseFlash's earlier k of
-1.75 is not the deployable input because DenseFlash drops the cutoff. The
+speedup k of about 2.3 at B equals 64 and N equals 512, the end-to-end
+prediction is 1.06; the B=1 reference gives a lower 1.024 but is not the
+production regime. DenseFlash's earlier k of 1.75 is not the deployable input
+because DenseFlash drops the cutoff. The
 measured per-epoch difference between dense and DenseFlash is 2.9 per cent,
 inside the roughly six per cent three-seed spread, and per-epoch time is flat
 across K: 198 to 205 seconds for the sparse configurations, 212 to 216 for

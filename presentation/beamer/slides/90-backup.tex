@@ -226,13 +226,13 @@
   \end{minipage}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{Applied = affine $10^\circ$ + jitter 4 + dropout 0.1; wider = affine $25^\circ$ + jitter 8 + dropout 0.1. The lower table audits the pretext objective, not the downstream head on augmented features: all arms sit at chance because BCE has an all-negative stationary point.}\par}
+  {\footnotesize\textcolor{talkgray}{Applied = affine $10^\circ$ + jitter 4 + dropout 0.1; wider = $25^\circ$ + jitter 8 + dropout 0.1. Lower table audits pretext training, not the downstream head; all arms at chance (BCE all-negative stationary point).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
 % B9 -- epoch/Amdahl bound.
 % Sources: sec:eval_amdahl; attention share s=0.098; deployable SparseMask
-% per-layer forward ratio k~1.31 (B=1, N=256-512); DenseFlash k~1.75 is
+% per-layer forward ratio k~2.3 (B=64, N=512); DenseFlash k~1.75 is
 % retained only as a non-deployable cross-check. Complexity moved to the
 % kernel-verification frame (S35).
 % ----------------------------------------------------------------------
@@ -242,7 +242,7 @@
   \includegraphics[width=0.80\textwidth,height=0.62\textheight,keepaspectratio]{talk_amdahl_sparsemask.pdf}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{$s$ = attention share of the step ($0.098$); SparseMask $k\approx1.31$ ($B{=}1$, $N{=}256$--$512$) gives $S_{\mathrm{e2e}}\approx1.024$. Measured DenseFlash swap $2.9\%$, within the ${\approx}6\%$ spread; DenseFlash is not deployable (no cutoff).}\par}
+  {\footnotesize\textcolor{talkgray}{$s$ = attention share ($0.098$); SparseMask $k\approx2.3$ ($B{=}64$, $N{=}512$) gives $S_{\mathrm{e2e}}\approx1.06$. Measured DenseFlash swap $2.9\%$, within the ${\approx}6\%$ spread; DenseFlash is not deployable (no cutoff).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -272,7 +272,7 @@
   \includegraphics[width=0.82\textwidth,height=0.62\textheight,keepaspectratio]{backward_pass.pdf}
   \vspace{2mm}
 
-  {\footnotesize\textcolor{talkgray}{$N{=}8192$, $K{=}16$: sparse backwards stay flash-class (${\approx}1.8\times$ DenseFlash backward); the quadratic cost is in the CachedDistAttention forward. SparseGather is heaviest (2.55\,ms backward) and its training-forward OOMs at 32k because autograd retains the gathered $K/V$.}\par}
+  {\footnotesize\textcolor{talkgray}{$N{=}8192$, $K{=}16$: sparse backwards stay flash-class (${\approx}1.8\times$ DenseFlash); the quadratic cost is in the CachedDistAttention forward. SparseGather is heaviest (2.55\,ms backward) and its training-forward OOMs at 32k (autograd retains $K/V$).}\par}
 \end{frame}
 
 % ----------------------------------------------------------------------
