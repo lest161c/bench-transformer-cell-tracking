@@ -11,7 +11,7 @@
 > (§SSL, §Edge Probing, §Learned Features) and `REPRODUCIBILITY.md`. The tables
 > below are kept as a historical record of that run only; the config claim
 > `d_model=64, nhead=2` is also wrong for `runs/ssl_v1/` (see the variant note
-> in `docs/REPRODUCTION.md` §4.2).
+> in `../REPRODUCTION.md` §4.2).
 
 ## Setup
 

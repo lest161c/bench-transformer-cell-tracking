@@ -5,7 +5,7 @@ Addresses meeting_18_06_26.txt lines 20-21 and 25:
   - Use 1-TRA instead of TRA for better visual separation
   - Add missing detailed K graphs (K=4,16,32,64,128)
 
-Performance data from benchmark_full.py results overlay model accuracy with speed.
+Performance data from benchmark_sweep.py results overlay model accuracy with speed.
 """
 
 import csv
@@ -26,7 +26,7 @@ TRA_DATA = {
     "K=64 (gather)":    {"TRA": 0.99689, "AOGM": 39.8, "Edge F1": 0.9926, "Div F1": 0.9767},
 }
 
-# Speed data (time_ms at N=512 from benchmark_full.py, d=320, nhead=8, mode=none)
+# Speed data (time_ms at N=512 from benchmark_sweep.py, d=320, nhead=8, mode=none)
 # mask-KNN is scatter-based; gather-KNN is gather-based
 PERF_DATA = {
     "dense_masked":  {"label": "Dense masked",     "N512_ms": 18.6, "N8192_ms": None},

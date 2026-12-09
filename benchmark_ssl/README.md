@@ -11,14 +11,15 @@ benchmark_ssl/
 │   ├── distortions/      # Augmentation pipeline (6 distortion families)
 │   ├── models/           # CellEmbedder, attention modules, ScaledCNN
 │   ├── training/         # SSL pretrainer, multi-config trainer
-│   ├── analysis/         # Signal, convergence, downstream, diagnostics
+│   ├── analysis/         # Pretext probes, KNN feature probes, diagnostics
 │   ├── edge_probing/     # Edge probing harness (unified_edge_probe, etc.)
 │   ├── cnn_encoder/      # CNN pretraining, convergence, cross-dataset eval
-│   └── mini_trackastra/  # Mini trackastra experiments
+│   ├── etultra_dynaclr/  # DynaCLR feature adapter for the Et-Ultra fork
+│   └── mini_trackastra/  # Mini trackastra pretext experiments
 ├── slurm/                # HPC submission scripts
 ├── configs/              # YAML configuration
 ├── tests/                # Unit and integration tests
-└── docs/                 # SPEC.md, REPRODUCTION.md, results_analysis.md
+└── docs/                 # results_analysis.md, etultra_bridge.md
 ```
 
 ## Setup
@@ -31,44 +32,45 @@ uv sync
 
 All entry points are invoked via `python -m src.<module>`:
 
-### 1. Data-level signal check (fast, no GPU needed)
-```bash
-python -m src.analysis.signal_analyzer --conditions rpsM,recA,pheA,metA,cib,trpL --max-frames 500
-```
-Reports separation gap between same-cell and different-cell features. `gap > 0.3` → strong signal for contrastive learning.
-
-### 2. DINO feature test (GPU)
-```bash
-python -m src.analysis.dino_test
-```
-Tests if DINOv2 patch features provide better separation than 7D regionprops (gap improved from 0.047 → 0.29).
-
-### 3. Convergence predictor (GPU, ~30min)
-```bash
-python -m src.analysis.convergence_predictor --max-frames 200
-```
-Runs 4 tests: gap-vs-distortion, micro-SSL training, distortion ranking, PCA. Outputs HTML + CSVs.
-
-### 4. Downstream convergence test (GPU, ~15min)
-```bash
-python -m src.analysis.downstream_convergence --max-pairs 60 --epochs 20
-```
-Compares SSL-pretrained vs random init on real tracking pairs.
-
-### 5. Unified edge probe (GPU, ~50min)
+### 1. Edge-probe benchmark (GPU)
 ```bash
 python -m src.edge_probing.unified_edge_probe --features all --probe both --epochs 200 --cv-folds 5
 ```
-5-fold CV edge probe over regionprops, HOCT, CNN-NT-Xent, CNN-e2e, and DINOv2 features.
+5-fold CV edge probe over the registered feature families (regionprops,
+HOCT, CNN-NT-Xent, end-to-end CNN, DINOv2).
 
-### 6. HPC experiments
+### 2. KNN feature probes (GPU)
+```bash
+python -m src.analysis.feature_probe_knn --protocol frame_cv
+python -m src.analysis.feature_probe_knn --protocol loco
+```
+Frame-pair cross-validation and leave-one-condition-out probes over the
+registered feature rows.
+
+### 3. Pretext sample-efficiency test (GPU)
+```bash
+python -m src.analysis.pretext_sample_efficiency_test
+```
+Single pre-registered run testing whether corrected pretext pretraining
+improves low-label downstream association.
+
+### 4. SSL pretraining (GPU)
+```bash
+python -m src.training.ssl_pretrainer
+python -m src.training.ssl_trainer
+python -m src.training.ssl_trainer_multi
+```
+SimCLR-style NT-Xent pretraining of `CellEmbedder`, plus the multi-config
+associaton-matrix variant. Each module documents its flags in `--help`.
+
+### 5. HPC experiments
 ```bash
 sbatch slurm/h100_conv_race.slurm        # H100 convergence race
 sbatch slurm/cross_dataset_eval.slurm    # Cross-dataset evaluation
 sbatch slurm/unified_edge_probe.slurm    # Unified edge probe (H100)
 ```
 
-### 7. Run tests
+### 6. Run tests
 ```bash
 pytest tests/
 ```
@@ -81,10 +83,11 @@ pytest tests/
 | `src.distortions` | `DistortionPipeline`, `AffineDistortion`, `JitterDistortion`, etc. | Augmentation pipeline (6 families) |
 | `src.models` | `CellEmbedder`, `ScaledCNN`, `RotaryPositionalEncoding`, `SparseGatherAttention`, etc. | Model architectures |
 | `src.training` | `ssl_pretrainer`, `ssl_trainer_multi`, `ssl_trainer` | SSL training scripts |
-| `src.analysis` | `signal_analyzer`, `convergence_predictor`, `dino_test`, etc. | Analysis and diagnostic scripts |
-| `src.edge_probing` | `unified_edge_probe`, `train_cnn_probe`, `verify_normalization` | Edge probing framework |
-| `src.cnn_encoder` | `cnn_ssl`, `h100_convergence`, `cross_dataset_eval`, `visualize_embeddings` | CNN-specific experiments |
-| `src.mini_trackastra` | `end_to_end`, `temporal_ssl`, `compare_backbones` | Mini trackastra experiments |
+| `src.analysis` | `feature_probe`, `feature_probe_knn`, `knn_probe`, `knn_candidates`, `pretext_*`, `plot_ssl` | Feature probes, pretext diagnostics and plotting |
+| `src.edge_probing` | `unified_edge_probe`, `harness.registry`, `harness.evaluation` | Edge probing framework |
+| `src.cnn_encoder` | `cnn_ssl`, `h100_convergence`, `cross_dataset_eval` | CNN-specific experiments |
+| `src.etultra_dynaclr` | `dynaclr_features`, `fork_registry_bridge` | DynaCLR feature adapter for the Et-Ultra fork |
+| `src.mini_trackastra` | `end_to_end`, `end_to_end_bce` | Mini trackastra pretext experiments |
 
 ## Key findings (vanvliet)
 
@@ -107,9 +110,9 @@ pytest tests/
 
 ## Documentation
 
-- `docs/SPEC.md` — refactor specification (design decisions, acceptance criteria)
-- `docs/REPRODUCTION.md` — complete reproduction guide for all experiments
+- `REPRODUCTION.md` — complete reproduction guide for all experiments
 - `docs/results_analysis.md` — analysis of historical results
+- `docs/etultra_bridge.md` — DynaCLR → Et-Ultra feature-injection bridge
 
 ## References
 

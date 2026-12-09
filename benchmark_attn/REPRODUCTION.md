@@ -172,8 +172,13 @@ each repeat's `association`/`normalized_association` tensors in its `finally`
 block. The same-day job `4525220` is superseded — its memory values were
 contaminated by retained tensors and must not be quoted.
 
-Rendering (candidate figures; not `\includegraphics`'d in the report — F7
-pending). From the repository root:
+Rendering. Five of the eight curated figures are integrated under SPEC 0066 R2
+(one main, four appendix); the three B=1 forward-time/memory/component-ratio
+candidates remain unused in `curated/figures/` (see `REPRODUCIBILITY.md` §1a
+and `docs/figure_provenance.md` §2c). The integrated figures come from the
+v2 rerun (job `4558334`, 2026-11-09; five variants including FlexAttention;
+corrected linker protocol — totals not comparable with the job-`4525463`
+figures). From the repository root:
 
 ```bash
 python curated/generate_report.py   # panel_full_model_inference_grid
@@ -183,16 +188,19 @@ or the standalone analyzer (writes PNG analysis artifacts):
 
 ```bash
 cd benchmark_attn && .venv/bin/python analysis/summarize_full_model_inference_grid.py \
-    --plot-parts results/full_model_inference_grid_parts \
-    --plot-ratios results/full_model_inference_grid_ratios
+    --raw results/full_model_inference_grid_v2.csv \
+    --env-json results/full_model_inference_grid_v2_env.json \
+    --out results/full_model_inference_grid_v2_summary.csv \
+    --plot-parts results/full_model_inference_grid_v2_parts \
+    --plot-ratios results/full_model_inference_grid_v2_ratios
 
 cd benchmark_attn && .venv/bin/python analysis/summarize_full_model_inference_grid.py \
-    --raw results/full_model_inference_grid_b64.csv \
-    --env-json results/full_model_inference_grid_b64_env.json \
-    --out results/full_model_inference_grid_b64_summary.csv \
+    --raw results/full_model_inference_grid_b64_v2.csv \
+    --env-json results/full_model_inference_grid_b64_v2_env.json \
+    --out results/full_model_inference_grid_b64_v2_summary.csv \
     --plot-batch 64 \
-    --plot-parts results/full_model_inference_grid_b64_parts \
-    --plot-ratios results/full_model_inference_grid_b64_ratios
+    --plot-parts results/full_model_inference_grid_b64_v2_parts \
+    --plot-ratios results/full_model_inference_grid_b64_v2_ratios
 ```
 
 Artifacts:
@@ -203,10 +211,10 @@ Artifacts:
   `results/full_model_inference_grid_b64{,_summary}.csv` +
   `results/full_model_inference_grid_b64_env.json` (B=64).
 - Curated figure set under `curated/figures/` (PDF + SVG + `.meta.json`
-  sidecar each): `full_model_inference_grid_parts_{time_fractions,forward_time,memory}`,
-  `full_model_inference_grid_component_ratios` (B=1) and
-  `full_model_inference_grid_b64_parts_{time_fractions,forward_time,memory}`,
-  `full_model_inference_grid_b64_component_ratios` (B=64).
+  sidecar each): `full_model_inference_grid_parts_{time_fractions,forward_time,memory}`
+  (B=1) and
+  `full_model_inference_grid_b64_parts_{time_fractions,forward_time,memory}`
+  (B=64). The component-ratio panels are not generated for the report.
 - Standalone analyzer PNGs under `benchmark_attn/results/`:
   `full_model_inference_grid_parts_{time_fractions,forward_time,memory}.png`,
   `full_model_inference_grid_component_ratios.png`, plus the `_b64_`/`_b64`
@@ -233,6 +241,65 @@ Caveats:
   frame, so the large-`N` grid is a synthetic timing stress test only.
 
 ---
+
+### 2.9 `analysis/plot_mask_cost.py` — caller-side mask-cost figure
+
+Purpose: aggregate the cuDNN/FA2 decomposition CSV into a stable long-format
+summary and render the two-panel figure used by the report/deck: (a) mask
+build / bool->float path / masked kernel / unmasked kernel vs N; (b) stored
+float-bias memory vs kernel working set vs N. Stage C uses the v1 +
+cache-on arm (the report's headline configuration); stages B/D/E average
+their successful repeats.
+
+```bash
+python benchmark_attn/analysis/plot_mask_cost.py
+# reads  results/cudnn_vs_fa2_mask_decomposition.csv
+# writes results/mask_cost_summary.csv (+ .meta.json)
+# writes report-shorten/figs/mask_cost_scaling.{pdf,svg} (+ .meta.json)
+```
+
+The intermediate CSV is one row per `(series, N)` with `time_ms`, `mem_mb`,
+`n_repeats`, and the source CSV; the figure meta sidecar points at it. The
+figure is the evidence for "mask cost is build + store, not the kernel":
+4.41 ms build and 1032 MB stored float bias at N=8192, against a 0.66 ms
+masked / 0.31 ms unmasked kernel.
+
+### 2.10 `analysis/plot_real_sequence_pipeline.py` — real-sequence stage shares
+
+Purpose: plot the stage shares of the real vanvliet aggregate inference
+pipeline from `results/real_sequence_pipeline_v2_summary.csv`. The
+`--feature-label` option is for deck/report variants that name the
+feature-extraction stage (`fast-regionprops features` in the current deck);
+the default keeps the report label.
+
+```bash
+python benchmark_attn/analysis/plot_real_sequence_pipeline.py
+# reads  results/real_sequence_pipeline_v2_summary.csv
+# writes curated/figures/real_sequence_pipeline_stage_shares.{pdf,svg}
+```
+
+For the deck label variant:
+
+```bash
+python benchmark_attn/analysis/plot_real_sequence_pipeline.py \
+    --feature-label "fast-regionprops features" \
+    --out report-shorten/figs/real_sequence_pipeline_stage_shares_fastrp
+```
+
+### 2.11 `analysis/generate_amdahl_figure.py` — Amdahl bound
+
+Purpose: plot the Amdahl training-speedup bound. The default `report`
+variant writes `report-shorten/figs/15_amdahl_law.{pdf,svg}` (k = 1.78
+FlashAttention-2 illustration). The `sparse-mask` variant writes
+`report-shorten/figs/amdahl_sparsemask.{pdf,svg}` for the deck: deployable
+SparseMask `k=2.3` (B=64, N=512), `s=0.098`, predicted `1.06`, measured
+DenseFlash swap 2.9 % as a cross-check. The parameters are documented in
+the function docstring; no runtime data is needed.
+
+```bash
+python benchmark_attn/analysis/generate_amdahl_figure.py
+python benchmark_attn/analysis/generate_amdahl_figure.py --variant sparse-mask
+```
 
 ## 3. Cluster requirements
 
@@ -396,6 +463,9 @@ and output.
 | Sparse sweep visualization | `analysis/plot_sparse.py` | `results/benchmark_sparse.html` |
 | H100 full benchmark | `slurm/run_full_bench.slurm` | `results/full_bench_h100.csv` (cluster) |
 | cuDNN flash vs FA2 mask decomposition (SPEC 0045) | `slurm/run_cudnn_vs_fa2_mask.slurm` | `results/cudnn_vs_fa2_mask_decomposition.csv` (+ `_env.json`) |
+| Caller-side mask-cost figure | `analysis/plot_mask_cost.py` | `results/mask_cost_summary.csv`; `report-shorten/figs/mask_cost_scaling.{pdf,svg,meta.json}` |
+| Real-sequence stage shares | `analysis/plot_real_sequence_pipeline.py` | `curated/figures/real_sequence_pipeline_stage_shares.{pdf,svg}` (+ deck variant in `report-shorten/figs/`) |
+| Amdahl bound | `analysis/generate_amdahl_figure.py` | `report-shorten/figs/15_amdahl_law.{pdf,svg}`; `--variant sparse-mask` → `amdahl_sparsemask.{pdf,svg}` |
 | Backward pass at N=8192 | `../deprecated/benchmark_backward/benchmark_sparse_backward.py` | `../deprecated/benchmark_backward/sparse_backward_results_8192.csv` |
 | Full-model speed/mem (K × N) | `../benchmark_training/scripts/benchmarks/benchmark_speed_mem.py` | `results/speed_mem.csv` |
 | DINOv3 representation comparison | `exploratory/benchmark_dinov3_comparison_v2.py` | `results/dinov3_comparison.csv`, `results/dinov3_comparison_v2.csv` |
@@ -509,14 +579,17 @@ patience 83 already stops near-optimal; `--epochs 500` is only an upper bound.
    The exact cluster commands used (from the login node):
 
    ```bash
+   # Set BENCH_ROOT to the repository checkout on the cluster first.
+   BENCH_ROOT=/path/to/bench-transformer-cell-tracking
+
    # Copy script to cluster
-   scp benchmark_attn/exploratory/verify_flex_env.py capella:/data/cat/ws/lest161c-ssl_cell_tracking/bench-transformer-cell-tracking/benchmark_attn/exploratory/verify_flex_env.py
+   scp benchmark_attn/exploratory/verify_flex_env.py capella:"$BENCH_ROOT/benchmark_attn/exploratory/verify_flex_env.py"
 
    # Run on cluster (login node → srun to GPU node)
    ssh capella
-   cd /data/cat/ws/lest161c-ssl_cell_tracking/bench-transformer-cell-tracking/benchmark_attn
+   cd "$BENCH_ROOT/benchmark_attn"
    srun -N 1 --partition=capella --gres=gpu:1 --cpus-per-task=8 --mem=32G --time=00:15:00 \
-       bash -c "cd /data/cat/ws/lest161c-ssl_cell_tracking/bench-transformer-cell-tracking/benchmark_attn && .venv/bin/python exploratory/verify_flex_env.py"
+       bash -c "cd \"$BENCH_ROOT/benchmark_attn\" && .venv/bin/python exploratory/verify_flex_env.py"
    ```
 
    Output (abridged, from srun job 4344663 on c-nice-h100):

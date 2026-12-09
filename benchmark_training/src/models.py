@@ -57,6 +57,7 @@ class SinusoidalPositionalEncoding(nn.Module):
     """
 
     def __init__(self, d_model: int, max_len: int = 2048) -> None:
+        """Pre-compute and register the sinusoidal encoding buffer."""
         super().__init__()
         position = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
         div_term = torch.exp(
@@ -68,6 +69,7 @@ class SinusoidalPositionalEncoding(nn.Module):
         self.register_buffer("pe", pe.unsqueeze(0))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Add the positional signal sliced to the input sequence length."""
         return x + self.pe[:, : x.size(1)]
 
 
@@ -96,12 +98,14 @@ class AgentCentricNormalization(nn.Module):
     """
 
     def __init__(self, ndim: int = 2) -> None:
+        """Store the spatial dimensionality used by :meth:`forward`."""
         super().__init__()
         self.ndim = ndim
 
     def forward(
         self, coords_src: torch.Tensor, coords_tgt: torch.Tensor
     ) -> torch.Tensor:
+        """Return displacement, unit direction and distance for every pair."""
         disp = coords_tgt[:, None, :, :] - coords_src[:, :, None, :]
         dist = torch.norm(disp, dim=-1, keepdim=True)
         dir_vec = F.normalize(disp + 1e-8, dim=-1)
@@ -171,6 +175,7 @@ class DenseEncoder(nn.Module):
         dim_feedforward: int = 256,
         dropout: float = 0.1,
     ) -> None:
+        """Build the positional encoding, transformer layers and final norm."""
         super().__init__()
         self.pos_enc = SinusoidalPositionalEncoding(d_model)
         layer = nn.TransformerEncoderLayer(
@@ -191,6 +196,7 @@ class DenseEncoder(nn.Module):
         mask: Optional[torch.Tensor] = None,
         coords: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
+        """Encode ``x`` with positional encoding, dense attention and norm."""
         x = self.pos_enc(x)
         return self.norm(self.encoder(x, src_key_padding_mask=mask))
 
@@ -228,6 +234,7 @@ class SparseEncoder(nn.Module):
         dropout: float = 0.1,
         knn_k: int = 16,
     ) -> None:
+        """Build the sparse attention layers; imports the attention module lazily."""
         super().__init__()
         from model_parts import GatherSparseAttention
 
@@ -274,6 +281,7 @@ class SparseEncoder(nn.Module):
         mask: Optional[torch.Tensor] = None,
         coords: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
+        """Encode ``x`` with KNN-gathered attention; skips attention without coords."""
         x = self.pos_enc(x)
         if coords is None:
             return self.norm(x)

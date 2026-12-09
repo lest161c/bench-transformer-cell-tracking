@@ -14,7 +14,7 @@ How to run
     1. Mirror the cluster eval files (VPN required):
        rsync -av --include='*/' --include='eval_*.csv' \\
            --include='eval_*.provenance.json' --exclude='*' \\
-           capella:/data/cat/ws/lest161c-ssl_cell_tracking/trackastra/runs/ \\
+           capella:$TRACKASTRA_RUNS/ \\
            results/knn_sweep_multiseed/runs/
     2. python3 report/scripts/aggregate_multiseed_eval.py
        [--runs-dir DIR] [--out CSV]

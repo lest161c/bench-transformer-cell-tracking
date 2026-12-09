@@ -119,7 +119,7 @@ def _make_layer(method_key, attention_class, seq_len, d_model, n_head, knn_neigh
         return attention_class(d_model, n_head, knn_neighbors=knn_neighbors,
                     coord_dim=coord_dim, mode=mode).to(device, dtype)
     if method_key == "minimax":
-        # Mirror benchmark_full.py: cap the selected block count at the number
+        # Mirror the original full benchmark: cap the selected block count at the number
         # of blocks actually present, so small N never exceeds topk's k.
         block_size = 128
         num_selected_blocks = max(1, min(4, (seq_len + block_size - 1) // block_size - 1))

@@ -14,9 +14,9 @@ How to run
     Designed to run ON the cluster against the mirrored-free run tree:
 
     scp report/scripts/extract_epoch_times.py capella:/tmp/
-    ssh capella "/data/cat/ws/lest161c-ssl_cell_tracking/trackastra/.venv/bin/python \
+    ssh capella "$TRACKASTRA_PYTHON \
         /tmp/extract_epoch_times.py \
-        --runs /data/cat/ws/lest161c-ssl_cell_tracking/trackastra/runs \
+        --runs $TRACKASTRA_RUNS \
         --out /tmp/knn_sweep_epoch_times.json"
     rsync capella:/tmp/knn_sweep_epoch_times.json results/knn_sweep_multiseed/
 

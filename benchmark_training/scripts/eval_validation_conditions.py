@@ -17,14 +17,19 @@ Output:
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
 
-TRK = Path("/data/cat/ws/lest161c-cell_tracking/lest161c-ssl_cell_tracking-1778979601/trackastra")
-DATA_ROOT = Path("/data/cat/ws/mawe985g-data/data/celltracking/vanvliet")
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DATA_ROOT = Path(
+    os.environ.get(
+        "VANVLIET_DATA_ROOT", _REPO_ROOT / "data" / "celltracking" / "vanvliet"
+    )
+).expanduser()
 
 # Validation conditions used in training (from train_config.yaml)
 VAL_CONDITIONS = ["rpsM", "recA", "pheA"]
@@ -36,10 +41,16 @@ def main():
         "--run-dir", type=str, required=True,
         help="Path to trackastra run directory (containing model.pt + config.yaml)",
     )
+    parser.add_argument(
+        "--data-root", type=Path, default=DEFAULT_DATA_ROOT,
+        help="Vanvliet dataset root containing the condition directories "
+             "(env: VANVLIET_DATA_ROOT).",
+    )
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
+    data_root = args.data_root
     run_dir = Path(args.run_dir)
     if not run_dir.exists():
         print(f"ERROR: Run directory does not exist: {run_dir}")
@@ -48,7 +59,7 @@ def main():
     # Collect validation sequences
     val_seqs = []
     for cond in VAL_CONDITIONS:
-        cond_dir = DATA_ROOT / cond
+        cond_dir = data_root / cond
         if not cond_dir.exists():
             print(f"WARNING: Condition directory not found: {cond_dir}")
             continue

@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -68,11 +69,10 @@ REPORT_TABLE: dict[int, tuple[str, float, float, float, float]] = {
 TRA_TOLERANCE = 5e-5
 AOGM_TOLERANCE = 0.05
 
-# Default runs root: the trackastra runs directory on the cluster, as used by
-# benchmark_training/scripts/analysis/plot_cv_results.py.
-DEFAULT_RUNS_DIR = (
-    "/data/cat/ws/lest161c-cell_tracking/lest161c-ssl_cell_tracking-1778979601/trackastra/runs"
-)
+# Default runs root: override with CV_RUNS_DIR or --runs-dir. The fallback is a
+# repository-relative ``trackastra/runs`` rather than an author-specific path.
+_DEFAULT_RUNS_DIR = Path(__file__).resolve().parents[3] / "trackastra" / "runs"
+DEFAULT_RUNS_DIR = os.environ.get("CV_RUNS_DIR", str(_DEFAULT_RUNS_DIR))
 
 
 @dataclass

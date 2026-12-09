@@ -1,6 +1,6 @@
 # KNN Methods Benchmark
 
-**File:** `benchmark_knn_methods.py`  
+**File:** `scripts/benchmarks/benchmark_sweep.py`
 **Goal:** Compare sparse_gather_sdpa, sparse_mask, minimax, and dense_flash at realistic cell-tracking scale.
 
 ## Methods
@@ -18,17 +18,18 @@
 - GPU warmup + sync before each measurement
 
 **Updated 2026-08-17:** the KNN `cdist + topk` index computation is now
-**included** in timing via the `--with-knn` flag (matching training behavior,
-where `TrackingTransformer.forward()` recomputes indices every pass).
+**included** in timing for the KNN-based methods (`needs_knn` in the method
+registry), matching training behavior, where `TrackingTransformer.forward()`
+recomputes indices every pass.
 
 ## Usage
 
 ```bash
-# Analytical mode (no GPU, theoretical models):
-python benchmark_knn_methods.py --out knn_methods_results.csv
-
-# GPU mode (requires CUDA, torch installed):
-python benchmark_knn_methods.py --gpu --out knn_methods_results.csv
+# Method comparison (KNN cost included automatically for KNN methods):
+python scripts/benchmarks/benchmark_sweep.py \
+    --methods sparse_gather_sdpa,sparse_mask,minimax,dense_flash,dense_masked \
+    --Ns 128,256,512,1024,2048,4096,8192 --Ks 4,16,64 \
+    --mode none --out results/knn_methods_results.csv
 ```
 
 ## Output
@@ -38,7 +39,7 @@ python benchmark_knn_methods.py --gpu --out knn_methods_results.csv
 - `speedup_heatmap_mask-KNN.png` — speedup vs dense_flash heatmap
 - `knn_crossover_analysis.png` — where gather overtakes mask
 
-## Key Findings — Corrected H100 benchmark (job 3920627, `--with-knn`)
+## Key Findings — Corrected H100 benchmark (job 3920627, KNN cost included)
 
 Corrected measurements on NVIDIA H100 (fp16, L=1, KNN cost included in timing):
 

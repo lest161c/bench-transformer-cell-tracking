@@ -38,8 +38,6 @@ pyyaml
 | `run_training.slurm` | H100 | 80 GB | 6–11 h |
 | `run_diagnostic.slurm` | H100 | 80 GB | <5 min |
 
----
-
 ## 1. N=8192 training resource benchmark
 
 **Script:** `scripts/benchmarks/benchmark_speed_mem.py`
@@ -54,8 +52,6 @@ Measures training step time + peak memory at N=8192 for five
 attention+SSL variants. Tests the memory ceiling of the full
 Trackastra association model (with pair_norm).
 
----
-
 ## 2. Combined 2×2 factorial convergence benchmark
 
 **Script:** `scripts/benchmarks/benchmark_combined.py`
@@ -68,8 +64,6 @@ python scripts/benchmarks/benchmark_combined.py --epochs 15
 
 Tests 6 variants: dense/sparseK4/sparseK16 × random/SSL init.
 Measures wall-clock convergence (val loss over epochs).
-
----
 
 ## 3. Convergence ablation benchmark
 
@@ -84,8 +78,6 @@ python scripts/benchmarks/benchmark_ablation.py --epochs 15
 Measures train/val convergence for dense, sparseK4, sparseK16 at
 L=1,4, N=512 over 15 epochs.
 
----
-
 ## 4. Analysis and plotting
 
 | Script | Input | Output |
@@ -97,8 +89,6 @@ L=1,4, N=512 over 15 epochs.
 python scripts/analysis/plot_ablation.py
 python scripts/analysis/plot_combined.py
 ```
-
----
 
 ## 5. SLURM training runs (H100 cluster)
 
@@ -152,16 +142,12 @@ sbatch --export=MODE=smoke scripts/slurm/run_diagnostic.slurm
 sbatch --export=MODE=quick_bench scripts/slurm/run_diagnostic.slurm
 ```
 
----
-
 ## Config files
 
 | File | Purpose |
 |---|---|
 | `configs/vanvliet_baseline.yaml` | Dense training (d_model=320, 6L+6L, window=4) |
 | `configs/vanvliet_sparse_k16_ssl.yaml` | K=16 training with SSL pretraining stage |
-
----
 
 ## Results directory
 
@@ -177,8 +163,6 @@ re-running the corresponding script.
 | `full_attention_ablation_report.html` | `plot_ablation.py` |
 | `combined_attention_ssl_report.html` | `plot_combined.py` |
 
----
-
 ## Migrated benchmarks
 
 The following benchmarks were migrated to their appropriate repositories:
@@ -189,30 +173,24 @@ The following benchmarks were migrated to their appropriate repositories:
 | Ablation Phase 1 (speed scaling) | `benchmark_attn/` | 1-epoch attention scaling; redundant with `benchmark_sweep.py` |
 | Downstream SSL transfer evaluation | `benchmark_ssl/` | Isolated SSL proof-of-concept; tests SSL transfer quality |
 
----
-
 ## Coordinate-free NoPE run (training-fit collapse) — job 4281395
 
 Decisive in-architecture test prescribed in `labbook/2026-06-02`: the base dense
 tracker trained with the positional encoding removed, isolating whether position
 carries the association signal.
 
-- **Config**: `configs/vanvliet_nope.yaml` (exact mirror of
-  `configs/vanvliet_baseline.yaml` except `pos_embed_per_dim: 0`,
-  `attn_positional_bias: none`, `attn_dist_mode: none`; dense attention — KNN
-  neighbour selection is coordinate-based, so sparse variants are not runnable
-  coordinate-free). Seed 42, code 28f3bb3-era (the later K>N guard, 77613dc,
-  is a no-op for this dense config).
-- **Command**: `sbatch benchmark_training/scripts/slurm/run_nope.slurm`
-  (partition `capella`; the QOS requires `--gres=gpu:1`).
-- **Result** (tensorboard `val_loss`, identical pipeline for both runs):
-  best **0.095** (epoch 58; early stop at 141), versus the identical
-  position-carrying baseline (job `4281394_0`, same build) at **1.6e-06**
-  (epoch 499, 500-epoch cap). Four orders of magnitude: the model fails to fit
+- **Config**: `configs/vanvliet_nope.yaml` mirrors `configs/vanvliet_baseline.yaml`
+  except `pos_embed_per_dim: 0`, `attn_positional_bias: none`,
+  `attn_dist_mode: none` (dense attention — KNN neighbour selection is
+  coordinate-based, so sparse variants are not runnable coordinate-free).
+  Seed 42, code 28f3bb3-era.
+- **Command**: `sbatch benchmark_training/scripts/slurm/run_nope.slurm`.
+- **Result** (tensorboard `val_loss`): best **0.095** (epoch 58; early stop at
+  141), versus the identical position-carrying baseline (job `4281394_0`) at
+  **1.6e-06** (epoch 499). Four orders of magnitude: the model fails to fit
   without positional information.
 - Protocol note: the refreshed pipeline (seeded augmentation RNG, torch
   2.14.0+cu130) fits deeper than the historical single-seed sweep and may run
-  to the 500-epoch cap without early stopping; do not compare per-epoch
-  wall-times across builds.
+  to the 500-epoch cap; do not compare per-epoch wall-times across builds.
 - Numbers verified from tensorboard (2026-09-25): nope n=142, first 0.5024,
   best 0.094963 (epoch 59, 1-indexed), final 0.1617.
