@@ -24,7 +24,7 @@ or a local mirror)::
     python benchmark_training/scripts/analysis/cv_fold_autopsy.py \
         --run-dir <TRK>/runs/2026-10-23_*_cv500_masked_fold4_cib_s42 \
         --run-dir <TRK>/runs/2026-10-23_*_cv500_dense_flash_fold4_cib_s42 \
-        --data-root /data/cat/ws/mawe985g-data/data/celltracking/vanvliet \
+        --data-root <vanvliet-data-root> \
         --condition cib --output cv_fold4_cib_autopsy.json
 
 Multiple ``--run-dir`` are allowed (e.g. both seeds) and compared per sequence

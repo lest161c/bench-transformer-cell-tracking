@@ -579,14 +579,17 @@ patience 83 already stops near-optimal; `--epochs 500` is only an upper bound.
    The exact cluster commands used (from the login node):
 
    ```bash
+   # Set BENCH_ROOT to the repository checkout on the cluster first.
+   BENCH_ROOT=/path/to/bench-transformer-cell-tracking
+
    # Copy script to cluster
-   scp benchmark_attn/exploratory/verify_flex_env.py capella:/data/cat/ws/lest161c-ssl_cell_tracking/bench-transformer-cell-tracking/benchmark_attn/exploratory/verify_flex_env.py
+   scp benchmark_attn/exploratory/verify_flex_env.py capella:"$BENCH_ROOT/benchmark_attn/exploratory/verify_flex_env.py"
 
    # Run on cluster (login node → srun to GPU node)
    ssh capella
-   cd /data/cat/ws/lest161c-ssl_cell_tracking/bench-transformer-cell-tracking/benchmark_attn
+   cd "$BENCH_ROOT/benchmark_attn"
    srun -N 1 --partition=capella --gres=gpu:1 --cpus-per-task=8 --mem=32G --time=00:15:00 \
-       bash -c "cd /data/cat/ws/lest161c-ssl_cell_tracking/bench-transformer-cell-tracking/benchmark_attn && .venv/bin/python exploratory/verify_flex_env.py"
+       bash -c "cd \"$BENCH_ROOT/benchmark_attn\" && .venv/bin/python exploratory/verify_flex_env.py"
    ```
 
    Output (abridged, from srun job 4344663 on c-nice-h100):

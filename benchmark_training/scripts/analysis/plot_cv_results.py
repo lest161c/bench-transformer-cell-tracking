@@ -8,10 +8,17 @@ Produces:
 4. Attention share of step at different N values
 
 Usage:
+    TRK_ROOT=/path/to/trackastra-root \\
+    BENCH_ROOT=/path/to/bench-transformer-cell-tracking \\
     python plot_cv_results.py
+
+``TRK_ROOT`` points at the directory whose ``trackastra/runs`` holds the CV
+run directories; ``BENCH_ROOT`` is the benchmark checkout that receives
+``report/resources/figures``. Both default to this repository's root.
 """
 
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -19,9 +26,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Paths
-TRK = Path("/data/cat/ws/lest161c-cell_tracking/lest161c-ssl_cell_tracking-1778979601")
-BENCH = Path("/data/cat/ws/lest161c-cell_tracking/lest161c-ssl_cell_tracking-1778979601/bench-transformer-cell-tracking")
+# Paths; override with TRK_ROOT / BENCH_ROOT on a machine whose layout differs.
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+TRK = Path(os.environ.get("TRK_ROOT", _REPO_ROOT)).expanduser()
+BENCH = Path(os.environ.get("BENCH_ROOT", _REPO_ROOT)).expanduser()
 TRACKASTRA_RUNS = TRK / "trackastra" / "runs"
 OUTPUT_DIR = BENCH / "report" / "resources" / "figures"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

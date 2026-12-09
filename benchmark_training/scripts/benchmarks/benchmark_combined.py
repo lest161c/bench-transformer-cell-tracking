@@ -39,7 +39,11 @@ import torch.nn.functional as F
 _WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 _BENCHMARK_TRAINING = _WORKSPACE_ROOT / "benchmark_training"
 _BENCH_ATTN = _WORKSPACE_ROOT / "benchmark_attn"
-for _p in (_BENCHMARK_TRAINING, _BENCH_ATTN):
+# benchmark_attn is inserted first so benchmark_training lands at index 0:
+# both checkouts have a top-level ``src`` package, and this script needs
+# benchmark_training's ``src.bench_utils`` while benchmark_attn is only used
+# for its top-level ``model_parts`` module.
+for _p in (_BENCH_ATTN, _BENCHMARK_TRAINING):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
@@ -235,6 +239,21 @@ def main() -> None:
         optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
         pos_weight = torch.tensor(10.0, device=device)
 
+        # Fixed held-out batch so validation loss is tracked on data the
+        # model never trains on.
+        val_batch_size = 4
+        val_n_cells = 128
+        val_cs = torch.randn(val_batch_size, val_n_cells, 2, device=device) * 100
+        val_ct = val_cs + torch.randn(val_batch_size, val_n_cells, 2, device=device) * 3
+        val_fs = torch.randn(val_batch_size, val_n_cells, 7, device=device)
+        val_ft = torch.randn(val_batch_size, val_n_cells, 7, device=device)
+        val_target = (
+            torch.eye(val_n_cells, device=device)
+            .unsqueeze(0)
+            .expand(val_batch_size, -1, -1)
+            .float()
+        )
+
         for epoch in range(1, args.epochs + 1):
             t0 = time.perf_counter()
             model.train()
@@ -257,14 +276,25 @@ def main() -> None:
             train_losses.append(loss.item())
             train_accs.append(((logits.detach() > 0).float() == a).float().mean().item())
 
+            model.eval()
+            with torch.no_grad():
+                val_logits = model(val_cs, val_fs, val_ct, val_ft)
+                val_loss = F.binary_cross_entropy_with_logits(
+                    val_logits, val_target, pos_weight=pos_weight
+                )
+                val_acc = (
+                    ((val_logits > 0).float() == val_target).float().mean().item()
+                )
+
             elapsed = time.perf_counter() - t0
             tl = float(np.mean(train_losses))
             ta = float(np.mean(train_accs))
+            vl = val_loss.item()
 
-            csv_writer.writerow([variant_name, epoch, f"{tl:.6f}", f"{tl:.6f}", f"{ta:.4f}", f"{ta:.4f}", f"{elapsed:.2f}"])
+            csv_writer.writerow([variant_name, epoch, f"{tl:.6f}", f"{vl:.6f}", f"{ta:.4f}", f"{val_acc:.4f}", f"{elapsed:.2f}"])
             csv_file.flush()
 
-            logger.info("  Epoch %2d: tl=%.4f acc=%.4f [%.1fs]", epoch, tl, ta, elapsed)
+            logger.info("  Epoch %2d: tl=%.4f vl=%.4f acc=%.4f [%.1fs]", epoch, tl, vl, ta, elapsed)
 
         del model
         gc.collect()

@@ -6,6 +6,7 @@ folder according to `METRICS_INFO` (which metrics are summed vs averaged),
 formats metric display names, and renders the per-model box/bar comparison
 figures used in the report's evaluation tables.
 """
+import importlib.util
 import warnings
 from contextlib import nullcontext
 from pathlib import Path
@@ -16,9 +17,36 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 from matplotlib.legend_handler import HandlerTuple
-from metrics import metrics
 from trackastra.model import Trackastra
 from trackastra.tracking import graph_to_ctc
+
+
+def _load_vendored_metrics_module():
+    """Load the sibling ``metrics.py`` without relying on ``sys.path``.
+
+    ``metrics.py`` is a vendored single-module copy of the CTC evaluation
+    code. Importing it by file location keeps ``metrics_utils`` usable from
+    any working directory, even when the caller has not added this directory
+    to ``sys.path``.
+
+    Returns:
+        The loaded ``metrics`` module.
+
+    Raises:
+        ImportError: If the vendored module cannot be located or executed.
+    """
+    metrics_path = Path(__file__).resolve().parent / "metrics.py"
+    module_spec = importlib.util.spec_from_file_location(
+        "_vendored_ctc_metrics", metrics_path
+    )
+    if module_spec is None or module_spec.loader is None:
+        raise ImportError(f"Cannot load vendored metrics module from {metrics_path}")
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
+
+metrics = _load_vendored_metrics_module().metrics
 
 CMAP = "colorblind"
 DARK_MODE = True

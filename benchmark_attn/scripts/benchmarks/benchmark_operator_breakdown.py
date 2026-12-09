@@ -87,7 +87,7 @@ def build_activities(device):
 
 
 # ------------------------------------------------------------------
-# General mode: benchmark workloads  (mirror benchmark_sparse.py, single forward)
+# General mode: benchmark workloads  (mirror the consolidated sweep, single forward)
 # ------------------------------------------------------------------
 
 def make_workload_dense(seq_len, device, dtype, n_layers=1, batch_size=2,

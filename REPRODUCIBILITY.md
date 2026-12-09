@@ -162,6 +162,7 @@ the earlier job-`4525463` figures.
 
 | Job | Produces |
 |---|---|
+| `benchmark_attn/slurm/run_full_model_inference_grid.slurm` (rerun: `run_full_model_inference_grid_rerun.slurm`) | full-model inference-grid v2 summary CSVs (§1a) |
 | `benchmark_attn/slurm/run_full_bench_v2.slurm` | forward benchmark CSVs (§3.1) |
 | `benchmark_training/scripts/slurm/run_knn_sweep.slurm` | K-sweep training (§3.2) |
 | `benchmark_training/scripts/slurm/run_eval_multiseed.slurm` | K-sweep evaluation |

@@ -66,6 +66,33 @@ Detailed results are kept in the per-experiment documentation next to the code:
 
 ---
 
+## Archiving / external inputs
+
+This repository is **not self-contained** for figure regeneration. An archive
+must carry or document the following inputs:
+
+- **`betterplots/`** — untracked local clone of the plotting style library.
+  Both figure generators (`curated/generate_report.py` and
+  `results/generate_plots.py`) insert `<repo_root>/betterplots` on `sys.path`
+  and import `betterplots.palette` / `set_style`; without it they fail at
+  import time. It is a build dependency, not part of the tracked tree.
+- **Cluster-produced data under `results/`** — `.gitignore`d CSVs/JSON (and
+  the `benchmark_attn/results/*.csv` inputs) are the data sources for every
+  panel. They are produced on the cluster and are not in the archive; see
+  `REPRODUCIBILITY.md` for the job → artifact → figure map.
+
+With `betterplots/` present and the source CSVs mirrored into place, regenerate
+the figures from the repository root (Python 3.12+ with matplotlib, seaborn,
+pandas and numpy — see Installation; no LaTeX needed because both generators
+use `set_style(usetex=False)`):
+
+```bash
+python curated/generate_report.py   # curated/figures/*.pdf|svg + .meta.json
+python results/generate_plots.py    # results/figures/*.pdf|svg + .meta.json
+```
+
+---
+
 ## Installation
 
 ```bash

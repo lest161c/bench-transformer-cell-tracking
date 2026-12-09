@@ -15,13 +15,19 @@ Output:
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
 
-DATA_ROOT = Path("/data/cat/ws/mawe985g-data/data/celltracking/deepcell")
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DATA_ROOT = Path(
+    os.environ.get(
+        "DEEPCELL_DATA_ROOT", _REPO_ROOT / "data" / "celltracking" / "deepcell"
+    )
+).expanduser()
 
 
 def main():
@@ -30,17 +36,23 @@ def main():
         "--run-dir", type=str, required=True,
         help="Path to trackastra run directory (containing model.pt + config.yaml)",
     )
+    parser.add_argument(
+        "--data-root", type=Path, default=DEFAULT_DATA_ROOT,
+        help="Deepcell dataset root containing train/val/test sequences "
+             "(env: DEEPCELL_DATA_ROOT).",
+    )
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
+    data_root = args.data_root
     run_dir = Path(args.run_dir)
     if not run_dir.exists():
         print(f"ERROR: Run directory does not exist: {run_dir}")
         sys.exit(1)
 
     test_seqs = sorted(
-        d.name for d in (DATA_ROOT / "test").iterdir() if d.is_dir()
+        d.name for d in (data_root / "test").iterdir() if d.is_dir()
     )
 
     print(f"Found {len(test_seqs)} deepcell test sequences:")
@@ -50,7 +62,7 @@ def main():
     if args.dry_run:
         print("\n=== DRY RUN ===")
         for seq in test_seqs:
-            seq_dir = DATA_ROOT / "test" / seq
+            seq_dir = data_root / "test" / seq
             img_dir = seq_dir / "img"
             gt_dir = seq_dir / "TRA"
             print(f"  {seq}: img={img_dir}  GT={gt_dir}")
@@ -70,7 +82,7 @@ def main():
     all_results = {}
 
     for seq in test_seqs:
-        seq_dir = DATA_ROOT / "test" / seq
+        seq_dir = data_root / "test" / seq
         img_dir = seq_dir / "img"
         gt_dir = seq_dir / "TRA"
 

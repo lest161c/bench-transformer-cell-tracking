@@ -74,25 +74,24 @@ read `REPO_ROOT` from `~/.bench.env`.
 |---|---|---|---|
 | Identity-BCE mini SSL | `python -m src.training.ssl_pretrainer` | `runs/ssl_v1/best_model.pt`, `training_log.csv` | DONE (A500) |
 | Attention K-sweep SSL | `python -m src.training.ssl_trainer_multi` | `runs/ssl_dense/`, `runs/ssl_K=4/8/16/32/` | DONE (A500) |
-| SSL vs random fine-tuning | `python -m src.analysis.downstream_comparison` | `runs/downstream_compare/comparison_legacy.csv` | DONE (A500) |
-| Feature-signal analysis (5 sets) | `python -m src.analysis.signal_analyzer` | `runs/feature_signal*/feature_signal_results.csv` + `.html` | DONE (A500) |
-| Convergence predictor + micro-SSL | `python -m src.analysis.convergence_predictor` | `runs/convergence_prediction/*.html` + CSVs | DONE (A500) |
-| Downstream convergence | `python -m src.analysis.downstream_convergence` | `runs/downstream_convergence/convergence.csv` | DONE (A500) |
+| SSL vs random fine-tuning | — | `runs/downstream_compare/comparison_legacy.csv` | REMOVED (2026-10-29; see §4) |
+| Feature-signal analysis (5 sets) | — | `runs/feature_signal*/feature_signal_results.csv` + `.html` | REMOVED (2026-10-29; see §4) |
+| Convergence predictor + micro-SSL | — | `runs/convergence_prediction/*.html` + CSVs | REMOVED (2026-10-29; see §4) |
+| Downstream convergence | — | `runs/downstream_convergence/convergence.csv` | REMOVED (2026-10-29; see §4) |
 | DINO backbone comparison | `python -m src.analysis.dino_backbone_comparison` | `runs/dino_comparison/comparison.csv`, `.png`, `verdict.txt` | DONE (A500) |
-| Coordinate shortcut diagnostic | `python -m src.analysis.coord_shortcut_diagnostic` | `runs/diagnose_coord_shortcut*/mode_{A,B,C}.csv`, PNG | DONE (A500) |
+| Coordinate shortcut diagnostic | — | `runs/diagnose_coord_shortcut*/mode_{A,B,C}.csv`, PNG | REMOVED (2026-10-29; see §4) |
 | End-to-end SSL → downstream | `python -m src.analysis.end_to_end_diagnostic` | `runs/diagnose_end_to_end/downstream_{R,A,B,C}.csv`, PNG | DONE (A500) |
 | Unified edge probe (10-fold CV + per-pair significance) | `python -m src.edge_probing.unified_edge_probe` + `python -m src.analysis.probe_paired_significance` | `results/probes/unified_probe_results_cv10.json` + `probe_paired_significance.json` | DONE (A500, refreshed 2026-09-24; supersedes 5-fold) |
 | Feature-injection figures | `src/analysis/generate_feature_injection_figure.py` | `results/feature_injection_provenance.csv`; `report-shorten/figs/{18_feature_injection_comparison,feature_injection_provenance}.{pdf,meta.json}` | DONE |
 | DINOv2 full SSL pretraining | — | `$TRK/runs/ssl_dino_pretrain/` | **NOT-NEEDED** (never completed) |
-| Multi-seed K-sweep (42/43/44) | `run_single_config.slurm` (cluster) | `results/knn_sweep/` variance estimates | PENDING (cluster) |
+| Multi-seed K-sweep (42/43/44) | `benchmark_training/scripts/slurm/run_knn_sweep.slurm` (cluster) | `results/knn_sweep/` variance estimates | PENDING (cluster) |
 | DeepCell cross-dataset eval | `slurm/cross_dataset_eval.slurm` (cluster) | `$TRK/results/cross_dataset/deepcell/...` | PENDING (cluster) |
 
 > **Note on `comparison_legacy.csv`:** The on-disk artifact was produced by
 > the *earlier* fine-tuning variant (`epoch,model,train_loss,train_acc,val_loss,val_acc`).
-> The current `src/analysis/downstream_comparison.py` is a rewrite that
-> performs embedding + Hungarian tracking and writes a different schema
-> (`model,val_accuracy,val_correct,val_total,test_accuracy,test_correct,test_total,test_mismatches,test_misses`).
-> The legacy file is renamed `comparison_legacy.csv` to avoid confusion.
+> A later rewrite performed embedding + Hungarian tracking and wrote a different
+> schema; that script was removed with the other 2026-10-29 diagnostics. The
+> legacy file is renamed `comparison_legacy.csv` to avoid confusion.
 
 ---
 
@@ -136,11 +135,11 @@ DINO gap **0.292** vs regionprops 0.047 (6.2×); effective dim 108 vs 3.
 Micro-SSL generalization: val gap 0.481 → 0.577 (+0.095, genuine learning).
 Hard pipeline: DINO collapses to gap 0.040; after 200 micro-SSL steps gap 0.359.
 
-### 4.4 Feature-signal analysis (`python -m src.analysis.signal_analyzer`)
+### 4.4 Feature-signal analysis (historical; script removed)
 All feature sets give separation gap ≈ 0.045–0.047 and effective dim 3 (FAIL).
 Richer features (shape/Hu/patch) do not improve the gap.
 
-### 4.5 Convergence predictor (`python -m src.analysis.convergence_predictor`)
+### 4.5 Convergence predictor (historical; script removed)
 Baseline DINO gap 0.292; micro-SSL val gap 0.561 → 0.698 in 200 steps.
 Hard pipeline gap 0.040 → 0.359 (+0.319, no collapse).
 
@@ -156,10 +155,10 @@ Hard pipeline gap 0.040 → 0.359 (+0.319, no collapse).
 | `ranking` | `runs/convergence_prediction/` | `distortion_ranking.csv` |
 | `pca` | `runs/convergence_prediction/` | `pca_analysis.csv` |
 
-### 4.6 Downstream convergence (`python -m src.analysis.downstream_convergence`)
+### 4.6 Downstream convergence (historical; script removed)
 SSL-pretrained vs Random-init over 20 epochs: final val_acc 0.504 vs 0.498 — no advantage.
 
-### 4.7 Coordinate shortcut (`python -m src.analysis.coord_shortcut_diagnostic`)
+### 4.7 Coordinate shortcut (historical; script removed)
 **SMOKING GUN** — Mode C (PE only, zero visual input) solves NT-Xent in step 2.
 Removing coordinates improves final val gap by +0.016 (full) and +0.228 (jitter4).
 
