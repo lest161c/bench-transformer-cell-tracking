@@ -19,7 +19,7 @@ benchmark_ssl/
 ├── slurm/                # HPC submission scripts
 ├── configs/              # YAML configuration
 ├── tests/                # Unit and integration tests
-└── docs/                 # REPRODUCTION.md, results_analysis.md, etultra_bridge.md
+└── docs/                 # results_analysis.md, etultra_bridge.md
 ```
 
 ## Setup
@@ -110,7 +110,7 @@ pytest tests/
 
 ## Documentation
 
-- `docs/REPRODUCTION.md` — complete reproduction guide for all experiments
+- `REPRODUCTION.md` — complete reproduction guide for all experiments
 - `docs/results_analysis.md` — analysis of historical results
 - `docs/etultra_bridge.md` — DynaCLR → Et-Ultra feature-injection bridge
 

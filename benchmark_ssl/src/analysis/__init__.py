@@ -5,7 +5,7 @@ The May-August diagnostic scripts (signal_analyzer, convergence_predictor,
 downstream_convergence, coord_shortcut_diagnostic, downstream_comparison,
 dino_test, cnn_embedding_pca, reproduce_f04, projection_weight_analysis)
 were removed on 2026-10-29; their numbers live in the labbook and the
-bannered `docs/REPRODUCTION.md` §4.
+bannered `REPRODUCTION.md` §4.
 """
 
 from src.analysis.end_to_end_diagnostic import main as run_end_to_end_diagnostic
