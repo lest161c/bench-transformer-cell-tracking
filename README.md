@@ -21,35 +21,31 @@ A benchmark suite for efficient attention and feature-injection methods in trans
 
 ## Canonical Configuration Names
 
-Every attention configuration has exactly **one canonical name: the CamelCase
-class name** in `benchmark_attn/src/attention_modules.py`. Use it in code,
-configs, report text, figures, and commit messages. The snake_case registry
-keys (`benchmark_attn/src/bench/registry.py`) exist only as CLI/CSV
-identifiers and map 1:1 to the canonical names — do not mix the two systems
-in the same document. Do not invent prose synonyms for configurations
-(e.g. "dense masked baseline", "gather family", "KNN-restricted mask
-variant", "dense flash"); name the configuration canonically and, on first
-use, add a plain-language description next to it.
+Use exactly one name per attention configuration: the CamelCase class name in
+`benchmark_attn/src/attention_modules.py`. The snake_case keys in
+`benchmark_attn/src/bench/registry.py` are CLI/CSV identifiers only and map
+1:1 to those classes. Do not mix the two systems or invent prose synonyms;
+on first use, add a plain description after the canonical name.
 
-| Canonical name | Registry key | Meaning |
+| Canonical name | CLI/CSV key | Description |
 |---|---|---|
-| `RelativePositionalAttention` | — | Stock Trackastra baseline: dense masked SDPA, pairwise distances recomputed per layer |
-| `CachedDistAttention` | `dense_masked` | Dense masked SDPA, pairwise distances computed once and shared across layers |
-| `DenseFlashAttention` | `dense_flash` | Dense SDPA without any mask → FlashAttention-2 backend |
-| `SparseGatherRelativePositionalAttention` | `sparse_gather_relpos` | Dense masked SDPA restricted to the K nearest neighbours, with relative-position bias |
-| `SparseGatherAttention` | `sparse_gather_sdpa` | SparseGather: gathered K/V rows, SDPA on 1×K tensors |
+| `RelativePositionalAttention` | — | Stock Trackastra baseline: dense masked SDPA, per-layer distances |
+| `CachedDistAttention` | `dense_masked` | Dense masked SDPA, distances shared across layers |
+| `DenseFlashAttention` | `dense_flash` | Unmasked dense SDPA, FlashAttention-2 backend |
+| `SparseGatherRelativePositionalAttention` | `sparse_gather_relpos` | Dense masked SDPA over K nearest neighbours, relative-position bias |
+| `SparseGatherAttention` | `sparse_gather_sdpa` | Gathered K/V rows, SDPA on 1×K tensors |
 | `SparseGatherFusedAttention` | `sparse_gather_fused` | SparseGather, fused-kernel backend |
 | `SparseGatherMatmulAttention` | `sparse_gather_matmul` | SparseGather, explicit matmul backend |
-| `SparseMaskAttention` | `sparse_mask` | SparseMask: scatter-built KNN mask, single masked SDPA call |
-| `SparseSoftmaxAttention` | `sparse_softmax` | Softmax restricted to the K gathered neighbours (backward benchmark only) |
-| `MiniMaxSparseAttention` | `minimax` | Block-level index → top-k blocks → matmul on selected KV |
+| `SparseMaskAttention` | `sparse_mask` | Scatter-built KNN mask, single masked SDPA call |
+| `SparseSoftmaxAttention` | `sparse_softmax` | Softmax over K gathered neighbours (backward benchmark only) |
+| `MiniMaxSparseAttention` | `minimax` | Block index → top-k blocks → matmul on selected KV |
 | `NSASparseAttention` | `nsa` | Native Sparse Attention port |
-| `FlexAttentionModule` | `flex_attn` | PyTorch FlexAttention (`torch.nn.attention.flex_attention`, compiled block mask) |
+| `FlexAttentionModule` | `flex_attn` | PyTorch FlexAttention with a compiled block mask |
 
-Vendor and product names keep their official spelling and are not aliases of
-our configurations: **FlashAttention**, **FlashAttention-2**, **FlexAttention**,
-**Native Sparse Attention (NSA)**, and **EfficientAttention** (the PyTorch
-memory-efficient SDPA backend).
+Vendor/product names — **FlashAttention**, **FlashAttention-2**,
+**FlexAttention**, **Native Sparse Attention (NSA)** and
+**EfficientAttention** — keep their official spelling and are not aliases
+for our configurations.
 
 ---
 
@@ -112,16 +108,12 @@ pip install wandb pyyaml einops lightning
 
 ## AI Disclosure
 
-This repository was created with substantial assistance from the opencode agent
-(https://opencode.ai) running DeepSeek-V4 (model `deepseek/deepseek-v4-flash`).
-Code refactoring and repository restructuring were additionally assisted by
-GLM-5.2 (model `scads/zai-org/GLM-5.2-FP8`), hosted on the SCADS.AI server. Later
-report rework and the final experimental campaign (experiments, statistical
-significance testing, report integration) were assisted by DeepSeek-V4.1
-(model `deepseek/deepseek-v4.1-flash`) and GLM-5.3-Flash (model
-`scads/zai-org/GLM-5.3-Flash`), the latter also hosted on the SCADS.AI server.
-All AI-generated output was reviewed and verified by the author, who takes full
-responsibility for the code, results, and text.
+This report was created with substantial assistance from the opencode agent
+(https://opencode.ai), using DeepSeek-V4 (`deepseek/deepseek-v4-flash`)
+accessed via OpenRouter and GLM-5.2 (`scads/zai-org/GLM-5.2-FP8`) and GLM-5.3
+(`scads/zai-org/GLM-5.3-Flash`) hosted on the SCADS.AI server. All AI-generated
+output was reviewed and verified by the authors, who take full responsibility
+for the code, results, and text.
 
 ## Citation
 
@@ -154,23 +146,6 @@ Key references for this project:
 }
 ```
 
-The code and analysis in this repository were produced with the assistance of
-the DeepSeek-V4 model (via the opencode agent) and the GLM-5.2 model (hosted on
-the SCADS.AI server). Cite DeepSeek as follows:
-
-```bibtex
-@misc{deepseekai2024deepseekv3technicalreport,
-  title={DeepSeek-V3 Technical Report},
-  author={DeepSeek-AI},
-  year={2024},
-  eprint={2412.19437},
-  archivePrefix={arXiv},
-  primaryClass={cs.CL},
-  url={https://arxiv.org/abs/2412.19437},
-}
-```
-
 ## License
-
 The benchmark code in this repository is provided for research purposes. Trackastra itself is
 BSD-3-Clause licensed by its authors (weigertlab/trackastra).
