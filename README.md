@@ -19,15 +19,9 @@ A benchmark suite for efficient attention and feature-injection methods in trans
 
 ---
 
-## Canonical Configuration Names
+## Attention Configuration Reference
 
-Use exactly one name per attention configuration: the CamelCase class name in
-`benchmark_attn/src/attention_modules.py`. The snake_case keys in
-`benchmark_attn/src/bench/registry.py` are CLI/CSV identifiers only and map
-1:1 to those classes. Do not mix the two systems or invent prose synonyms;
-on first use, add a plain description after the canonical name.
-
-| Canonical name | CLI/CSV key | Description |
+| Class (`attention_modules.py`) | CLI/CSV key (`registry.py`) | Description |
 |---|---|---|
 | `RelativePositionalAttention` | — | Stock Trackastra baseline: dense masked SDPA, per-layer distances |
 | `CachedDistAttention` | `dense_masked` | Dense masked SDPA, distances shared across layers |
@@ -41,11 +35,6 @@ on first use, add a plain description after the canonical name.
 | `MiniMaxSparseAttention` | `minimax` | Block index → top-k blocks → matmul on selected KV |
 | `NSASparseAttention` | `nsa` | Native Sparse Attention port |
 | `FlexAttentionModule` | `flex_attn` | PyTorch FlexAttention with a compiled block mask |
-
-Vendor/product names — **FlashAttention**, **FlashAttention-2**,
-**FlexAttention**, **Native Sparse Attention (NSA)** and
-**EfficientAttention** — keep their official spelling and are not aliases
-for our configurations.
 
 ---
 
