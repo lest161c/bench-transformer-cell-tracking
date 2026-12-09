@@ -96,7 +96,6 @@ and carry `.meta.json` sidecars.
 | 11 | `full_model_inference_grid_parts_time_fractions.pdf` | appendix, `appendix.tex` (`fig:app_inference_time_fractions_b1`) | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | ✓ |
 | 12 | `full_model_inference_grid_b64_parts_memory.pdf` | appendix, `appendix.tex` (`fig:app_inference_memory_b64`) | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | ✓ |
 | 13 | `full_model_inference_grid_b64_parts_forward_time.pdf` | appendix, `appendix.tex` (`fig:app_inference_forward_time_b64`) | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | ✓ |
-| 14 | `full_model_inference_grid_b64_component_ratios.pdf` | appendix, `appendix.tex` (`fig:app_inference_component_ratios_b64`) | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | ✓ |
 
 The underlying CSV pair is
 `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` (B=1,
@@ -115,10 +114,9 @@ including the model-weight baseline), not the incremental delta. In the
 `B=1`/`B=64` comparison, the `B=1` total includes the CPU greedy linker while
 the `B=64` total skips it, so the two totals are not comparable.
 
-The three other B=1 candidates rendered in `curated/figures/` remain there and
-are **not** used in the report: `full_model_inference_grid_parts_forward_time`,
-`full_model_inference_grid_parts_memory`, and
-`full_model_inference_grid_component_ratios`.
+The two other B=1 candidates rendered in `curated/figures/` remain there and
+are **not** used in the report: `full_model_inference_grid_parts_forward_time`
+and `full_model_inference_grid_parts_memory`.
 
 ## 3. Generation commands (current)
 

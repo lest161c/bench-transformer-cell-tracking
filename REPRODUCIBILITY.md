@@ -39,7 +39,6 @@ SLURM jobs assume `$BENCH`, `$DATA_DIR`, and `~/.bench.env` (see each header).
 | `fig:app_inference_time_fractions_b1` | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
 | `fig:app_inference_memory_b64` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
 | `fig:app_inference_forward_time_b64` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
-| `fig:app_inference_component_ratios_b64` | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | `python curated/generate_report.py` | ◇ |
 | `fig:probe_mlp` | — (TikZ schematic, no data) | hand-drawn in `methodology.tex` | — |
 
 `curated/generate_report.py` regenerates all of its panels in one run; the
@@ -48,15 +47,15 @@ regenerates the corrected H100/memory/dist-cache set straight into
 `report-shorten/figs`. Every written figure carries a `.meta.json` sidecar
 with its exact sources.
 
-## 1a. Full-model inference grid (SPEC 0062/0068; timing-only; five integrated, three unused)
+## 1a. Full-model inference grid (SPEC 0062/0068; timing-only; four integrated, two unused)
 
-Eight figures rendered from the SPEC 0062 full-model inference-grid v2
+Six figures rendered from the SPEC 0062 full-model inference-grid v2
 summary CSVs — the full Trackastra inference chain (embedding, encoder,
 decoder, association head, `normalize_output`) with the five attention
 variants swapped in (including `flex_attn`), measured on synthetic data
 (seed 42). **Timing-only; no
-accuracy or tracking-quality claim.** Five entered the report under SPEC 0066
-(§1, `docs/figure_provenance.md` §2c); the three remaining B=1 candidates stay
+accuracy or tracking-quality claim.** Four entered the report under SPEC 0066
+(§1, `docs/figure_provenance.md` §2c); the two remaining B=1 candidates stay
 in `curated/figures/` unused. The memory figure plots the **total peak
 reserved VRAM** (`peak_mem_reserved_mb_max`), not the incremental delta.
 The v2 totals use the corrected linker protocol and are not comparable with
@@ -67,11 +66,9 @@ the earlier job-`4525463` figures.
 | `full_model_inference_grid_parts_time_fractions.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | integrated (`fig:app_inference_time_fractions_b1`) |
 | `full_model_inference_grid_parts_forward_time.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | unused |
 | `full_model_inference_grid_parts_memory.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | unused |
-| `full_model_inference_grid_component_ratios.{pdf,svg}` | B=1 | `benchmark_attn/results/full_model_inference_grid_v2_summary.csv` | unused |
 | `full_model_inference_grid_b64_parts_time_fractions.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:inference_time_fractions`) |
 | `full_model_inference_grid_b64_parts_forward_time.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:app_inference_forward_time_b64`) |
 | `full_model_inference_grid_b64_parts_memory.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:app_inference_memory_b64`) |
-| `full_model_inference_grid_b64_component_ratios.{pdf,svg}` | B=64 | `benchmark_attn/results/full_model_inference_grid_b64_v2_summary.csv` | integrated (`fig:app_inference_component_ratios_b64`) |
 
 - **Generator:** `python curated/generate_report.py`
   (`panel_full_model_inference_grid`, which reuses the figure builders of the

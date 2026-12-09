@@ -1458,33 +1458,28 @@ GRID_FIGURE_SPECS = (
     ('_parts_memory', '_build_memory_figure',
      'peak_mem_reserved_mb_max per variant = total peak reserved VRAM '
      'during a repeat (not the incremental delta)'),
-    ('_component_ratios', '_build_component_ratios_figure',
-     'component mean ratios variant / relative_pos (total_ms, '
-     'full_forward_ms, attention modules, normalize, linker when timed; '
-     'below 1.0 = variant component faster)'),
 )
 
 
 def panel_full_model_inference_grid():
     """SPEC 0062/0068 figures: full-model inference grid v2, B=1 and B=64.
 
-    Renders the four ``--plot-parts``/``--plot-ratios`` figures of the
-    standalone analyzer ``benchmark_attn/analysis/
+    Renders the three ``--plot-parts`` figures of the standalone analyzer
+    ``benchmark_attn/analysis/
     summarize_full_model_inference_grid.py`` (loaded via
     ``importlib.util.spec_from_file_location``; the module is not imported
     as a package because it lives outside ``sys.path`` as a sibling
     project's analysis script) from the two v2 grid summary CSVs
     (``full_model_inference_grid_v2_summary.csv`` for B=1 and
     ``full_model_inference_grid_b64_v2_summary.csv`` for B=64). Per batch
-    the four figures are ``_parts_time_fractions`` (2×2 stacked time
+    the three figures are ``_parts_time_fractions`` (2×2 stacked time
     fractions of ``total_ms_mean``), ``_parts_forward_time``
-    (``full_forward_ms_mean``), ``_parts_memory``
-    (``peak_mem_reserved_mb_max``, total peak reserved VRAM), and
-    ``_component_ratios`` (component means vs the ``relative_pos``
-    baseline). All five registered variants are plotted, including
-    ``flex_attn``; a builder returning ``None`` (no plottable rows for
-    that batch) is skipped with a printed note instead of aborting the
-    panel.
+    (``full_forward_ms_mean``) and ``_parts_memory``
+    (``peak_mem_reserved_mb_max``, total peak reserved VRAM). The
+    unused component-ratio figures are not generated. All five
+    registered variants are plotted, including ``flex_attn``; a builder
+    returning ``None`` (no plottable rows for that batch) is skipped with
+    a printed note instead of aborting the panel.
 
     Data provenance: H100 job 4558334 (2026-11-09, v2 rerun with the
     corrected linker protocol and the NSA-import fix, commit 47a079f;
