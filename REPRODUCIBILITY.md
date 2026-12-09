@@ -21,7 +21,7 @@ appendices point here.
 | SSL / edge probing / pretext (`benchmark_ssl/`) | `benchmark_ssl/.venv` | torch; CPU-ok for the pretext analyses |
 | Training + eval (`benchmark_training/`) | `benchmark_training/.venv` (cluster) | Trackastra training/eval |
 | Report build | `latexmk` | `cd report-shorten && latexmk -pdf main.tex` |
-| Figures | `benchmark_attn/.venv` or `benchmark_ssl/.venv` | matplotlib/seaborn; palette from `betterplots/` |
+| Figures | `benchmark_attn/.venv` or `benchmark_ssl/.venv` | matplotlib/seaborn; palette from [`betterplots/`](https://github.com/maweigert/betterplots) |
 
 SLURM jobs assume `$BENCH`, `$DATA_DIR`, and `~/.bench.env` (see each header).
 

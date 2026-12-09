@@ -56,8 +56,9 @@ Detailed results are kept in the per-experiment documentation next to the code:
 This repository is **not self-contained** for figure regeneration. An archive
 must carry or document the following inputs:
 
-- **`betterplots/`** — untracked local clone of the plotting style library.
-  Both figure generators (`curated/generate_report.py` and
+- **`betterplots/`** — untracked local clone of
+  [maweigert/betterplots](https://github.com/maweigert/betterplots), the
+  plotting style library. Both figure generators (`curated/generate_report.py` and
   `results/generate_plots.py`) insert `<repo_root>/betterplots` on `sys.path`
   and import `betterplots.palette` / `set_style`; without it they fail at
   import time. It is a build dependency, not part of the tracked tree.
