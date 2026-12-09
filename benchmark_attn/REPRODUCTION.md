@@ -211,10 +211,10 @@ Artifacts:
   `results/full_model_inference_grid_b64{,_summary}.csv` +
   `results/full_model_inference_grid_b64_env.json` (B=64).
 - Curated figure set under `curated/figures/` (PDF + SVG + `.meta.json`
-  sidecar each): `full_model_inference_grid_parts_{time_fractions,forward_time,memory}`,
-  `full_model_inference_grid_component_ratios` (B=1) and
-  `full_model_inference_grid_b64_parts_{time_fractions,forward_time,memory}`,
-  `full_model_inference_grid_b64_component_ratios` (B=64).
+  sidecar each): `full_model_inference_grid_parts_{time_fractions,forward_time,memory}`
+  (B=1) and
+  `full_model_inference_grid_b64_parts_{time_fractions,forward_time,memory}`
+  (B=64). The component-ratio panels are not generated for the report.
 - Standalone analyzer PNGs under `benchmark_attn/results/`:
   `full_model_inference_grid_parts_{time_fractions,forward_time,memory}.png`,
   `full_model_inference_grid_component_ratios.png`, plus the `_b64_`/`_b64`
